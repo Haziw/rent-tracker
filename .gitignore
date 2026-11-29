@@ -23,9 +23,7 @@
 hs_err_pid*
 replay_pid*
 
-/ReceiptAndWarrantyTracker/target/
 
 
 config.txt
 target/
-ReceiptAndWarrantyTracker/target/
