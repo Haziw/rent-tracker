@@ -13,9 +13,6 @@ import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Font;
 
-/**
- * Entry point and initial FIRST screen launcher for Rent Tracker.
- */
 public class MainApp {
     private final RentalManager manager = new RentalManager(50, 600);
 
