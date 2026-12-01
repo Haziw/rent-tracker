@@ -38,11 +38,11 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /**
- * Thin Swing UI layer for Rent Tracker.
+ * Thin Swing UI layer for Rent Tracker using an explicit JFrame instance.
  * Delegates unit/payment logic to RentalManager, file I/O to FileStorage,
  * AI queries to AiAssistant, and catches domain exceptions for UI display.
  */
-public class MainApp extends JFrame {
+public class MainApp {
     private static final String CARD_HOME = "HOME";
     private static final String CARD_LANDLORD = "LANDLORD";
     private static final String CARD_TENANT = "TENANT";
@@ -52,6 +52,7 @@ public class MainApp extends JFrame {
     private static final String STORAGE_FILE_NAME = "rent_tracker_data.txt";
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM");
 
+    private final JFrame frame = new JFrame();
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cardContainer = new JPanel(cardLayout);
 
@@ -82,12 +83,12 @@ public class MainApp extends JFrame {
     private final JLabel aiScopeLabel = new JLabel("Scope: Active unit only");
 
     public MainApp() {
-        setTitle("Rent Tracker");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1160, 760);
-        setMinimumSize(new Dimension(900, 620));
-        setLocationRelativeTo(null);
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        frame.setTitle("Rent Tracker");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(1160, 760);
+        frame.setMinimumSize(new Dimension(900, 620));
+        frame.setLocationRelativeTo(null);
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         ensureReceiptsFolder();
 
@@ -97,10 +98,10 @@ public class MainApp extends JFrame {
 
         loadDataOnStartup();
 
-        setLayout(new BorderLayout());
-        getContentPane().setBackground(UiComponents.PAGE_BG);
+        frame.setLayout(new BorderLayout());
+        frame.getContentPane().setBackground(UiComponents.PAGE_BG);
 
-        add(buildHeaderBar(), BorderLayout.NORTH);
+        frame.add(buildHeaderBar(), BorderLayout.NORTH);
 
         cardContainer.setBackground(UiComponents.PAGE_BG);
         cardContainer.add(buildHomeScreen(), CARD_HOME);
@@ -108,8 +109,12 @@ public class MainApp extends JFrame {
         cardContainer.add(buildTenantScreen(), CARD_TENANT);
         cardContainer.add(buildAskAiScreen(), CARD_ASK_AI);
 
-        add(cardContainer, BorderLayout.CENTER);
+        frame.add(cardContainer, BorderLayout.CENTER);
         showScreen(CARD_HOME);
+    }
+
+    public void showWindow() {
+        frame.setVisible(true);
     }
 
     private void ensureReceiptsFolder() {
@@ -140,7 +145,7 @@ public class MainApp extends JFrame {
         String text = (message == null || message.trim().isEmpty())
                 ? "An unexpected error occurred."
                 : message.trim();
-        JOptionPane.showMessageDialog(this, text, "Notice", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(frame, text, "Notice", JOptionPane.WARNING_MESSAGE);
     }
 
     private void showScreen(String screenName) {
@@ -465,7 +470,7 @@ public class MainApp extends JFrame {
         );
         deleteBtn.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(
-                    this,
+                    frame,
                     "Delete Unit " + unit.getUnitId() + " and its payment records?",
                     "Confirm Delete",
                     JOptionPane.YES_NO_OPTION
@@ -530,7 +535,7 @@ public class MainApp extends JFrame {
         );
 
         int result = JOptionPane.showConfirmDialog(
-                this, form, "New Rental Unit", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
+                frame, form, "New Rental Unit", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
         );
         if (result != JOptionPane.OK_OPTION) {
             return;
@@ -561,7 +566,7 @@ public class MainApp extends JFrame {
         );
 
         int option = JOptionPane.showConfirmDialog(
-                this, panel, "Tenant Access", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
+                frame, panel, "Tenant Access", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
         );
         if (option != JOptionPane.OK_OPTION) {
             return;
@@ -785,7 +790,7 @@ public class MainApp extends JFrame {
             return;
         }
         JFileChooser chooser = new JFileChooser();
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+        if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;
         }
 
@@ -834,7 +839,7 @@ public class MainApp extends JFrame {
             refreshTenantView();
 
             JOptionPane.showMessageDialog(
-                    this,
+                    frame,
                     "Payment submitted for Unit " + activeTenantUnit.getUnitId() + ".",
                     "Submitted",
                     JOptionPane.INFORMATION_MESSAGE
@@ -862,7 +867,7 @@ public class MainApp extends JFrame {
                 Image.SCALE_SMOOTH
         );
         JOptionPane.showMessageDialog(
-                this, new JLabel(new ImageIcon(scaledImg)), "Receipt: " + file.getName(), JOptionPane.PLAIN_MESSAGE
+                frame, new JLabel(new ImageIcon(scaledImg)), "Receipt: " + file.getName(), JOptionPane.PLAIN_MESSAGE
         );
     }
 
@@ -1017,7 +1022,7 @@ public class MainApp extends JFrame {
             String prompt = aiPromptArea.getText().trim();
             String reply = aiAssistant.ask(activeTenantUnit, prompt);
             JOptionPane.showMessageDialog(
-                    this,
+                    frame,
                     reply,
                     "ASK AI - Unit " + activeTenantUnit.getUnitId(),
                     JOptionPane.INFORMATION_MESSAGE
@@ -1058,7 +1063,7 @@ public class MainApp extends JFrame {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             MainApp app = new MainApp();
-            app.setVisible(true);
+            app.showWindow();
         });
     }
 }
