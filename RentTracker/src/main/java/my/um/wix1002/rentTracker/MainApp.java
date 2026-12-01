@@ -21,9 +21,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.time.YearMonth;
@@ -48,8 +45,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /**
- * Main Swing UI application for Rent Tracker using CardLayout and plain arrays.
- * Integrates cleanly with RentalManager, FileStorage, and AiAssistant when present.
+ * Thin Swing UI layer for Rent Tracker.
+ * Delegates unit/payment logic to RentalManager, file I/O to FileStorage,
+ * AI queries to AiAssistant, and catches domain exceptions for UI display.
  */
 public class MainApp extends JFrame {
     private static final String CARD_HOME = "HOME";
@@ -78,23 +76,17 @@ public class MainApp extends JFrame {
 
     private static final String RECEIPTS_DIR_NAME = "receipts";
     private static final String STORAGE_FILE_NAME = "rent_tracker_data.txt";
-    private static final int MAX_UNITS = 100;
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM");
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cardContainer = new JPanel(cardLayout);
 
-    // Plain-array storage for units
-    private final Property[] units = new Property[MAX_UNITS];
-    private int unitCount = 0;
+    // Collaborator classes handling business logic, file storage, and AI
+    private final RentalManager rentalManager;
+    private final FileStorage fileStorage;
+    private final AiAssistant aiAssistant;
+
     private Property activeTenantUnit = null;
-
-    // Optional teammate module instances (resolved at runtime if present)
-    private Object rentalManagerInstance = null;
-    private Object fileStorageInstance = null;
-    private Object aiAssistantInstance = null;
-
-    // Active billing month for the Landlord monthly slider (defaults to current calendar month).
     private YearMonth selectedBillingMonth = YearMonth.now();
 
     // Landlord UI references
@@ -125,8 +117,12 @@ public class MainApp extends JFrame {
         setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         ensureReceiptsFolder();
-        initTeammateModules();
-        loadStoredDataIfAvailable();
+
+        this.rentalManager = new RentalManager();
+        this.fileStorage = new FileStorage(STORAGE_FILE_NAME);
+        this.aiAssistant = new AiAssistant();
+
+        loadDataOnStartup();
 
         setLayout(new BorderLayout());
         getContentPane().setBackground(PAGE_BG);
@@ -143,166 +139,6 @@ public class MainApp extends JFrame {
         showScreen(CARD_HOME);
     }
 
-    /**
-     * Instantiates teammate modules when their compiled classes exist in the classpath.
-     */
-    private void initTeammateModules() {
-        rentalManagerInstance = tryInstantiate("RentalManager");
-        fileStorageInstance = tryInstantiate("FileStorage");
-        aiAssistantInstance = tryInstantiate("AiAssistant");
-    }
-
-    private Object tryInstantiate(String className) {
-        try {
-            Class<?> cls = Class.forName(className);
-            try {
-                Constructor<?> noArg = cls.getDeclaredConstructor();
-                noArg.setAccessible(true);
-                return noArg.newInstance();
-            } catch (NoSuchMethodException ignored) {
-                for (Constructor<?> ctor : cls.getDeclaredConstructors()) {
-                    Class<?>[] params = ctor.getParameterTypes();
-                    if (params.length == 1 && params[0] == String.class) {
-                        ctor.setAccessible(true);
-                        return ctor.newInstance(STORAGE_FILE_NAME);
-                    }
-                    if (params.length == 1 && params[0] == Property[].class) {
-                        ctor.setAccessible(true);
-                        return ctor.newInstance((Object) units);
-                    }
-                }
-            }
-        } catch (ClassNotFoundException ignored) {
-            // Teammate class not added yet; fallback logic handles it safely.
-        } catch (InvocationTargetException ite) {
-            Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
-            showDomainMessage(cause.getMessage(), "Module Notice", JOptionPane.WARNING_MESSAGE);
-        } catch (Exception ignored) {
-            // Safe fallback if constructor differs.
-        }
-        return null;
-    }
-
-    /**
-     * Loads persisted data via FileStorage if available and imports Property[] into units[].
-     */
-    private void loadStoredDataIfAvailable() {
-        if (fileStorageInstance == null) {
-            return;
-        }
-        String[] loadMethods = {"loadUnits", "loadFromFile", "loadAll", "readUnits", "load"};
-        for (String methodName : loadMethods) {
-            try {
-                Method m = findCompatibleMethod(fileStorageInstance.getClass(), methodName, STORAGE_FILE_NAME);
-                if (m != null) {
-                    Object res = invokeFlexible(fileStorageInstance, m, STORAGE_FILE_NAME);
-                    importUnitsFromObject(res);
-                    return;
-                }
-            } catch (InvocationTargetException ite) {
-                Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
-                showDomainMessage(cause.getMessage(), "Storage Notice", JOptionPane.WARNING_MESSAGE);
-                return;
-            } catch (Exception ignored) {
-                // Try next candidate method name.
-            }
-        }
-    }
-
-    /**
-     * Persists current plain array state via FileStorage if available.
-     */
-    private void persistDataIfAvailable() {
-        if (fileStorageInstance == null) {
-            return;
-        }
-        Property[] snapshot = new Property[unitCount];
-        for (int i = 0; i < unitCount; i++) {
-            snapshot[i] = units[i];
-        }
-
-        String[] saveMethods = {"saveUnits", "saveToFile", "saveAll", "writeUnits", "save"};
-        for (String methodName : saveMethods) {
-            try {
-                Method m = findTwoArgOrOneArgSaveMethod(fileStorageInstance.getClass(), methodName);
-                if (m != null) {
-                    if (m.getParameterCount() == 2) {
-                        m.invoke(fileStorageInstance, STORAGE_FILE_NAME, snapshot);
-                    } else if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == Property[].class) {
-                        m.invoke(fileStorageInstance, (Object) snapshot);
-                    } else if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == String.class) {
-                        m.invoke(fileStorageInstance, STORAGE_FILE_NAME);
-                    }
-                    return;
-                }
-            } catch (InvocationTargetException ite) {
-                Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
-                showDomainMessage(cause.getMessage(), "Storage Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            } catch (Exception ignored) {
-                // Try next candidate method name.
-            }
-        }
-    }
-
-    private void importUnitsFromObject(Object loaded) {
-        if (!(loaded instanceof Property[])) {
-            return;
-        }
-        Property[] arr = (Property[]) loaded;
-        unitCount = 0;
-        for (int i = 0; i < arr.length && unitCount < units.length; i++) {
-            if (arr[i] != null) {
-                units[unitCount] = arr[i];
-                unitCount++;
-            }
-        }
-    }
-
-    private Method findCompatibleMethod(Class<?> cls, String name, String arg) {
-        for (Method m : cls.getMethods()) {
-            if (m.getName().equals(name)) {
-                Class<?>[] p = m.getParameterTypes();
-                if (p.length == 0 || (p.length == 1 && p[0] == String.class)) {
-                    return m;
-                }
-            }
-        }
-        return null;
-    }
-
-    private Method findTwoArgOrOneArgSaveMethod(Class<?> cls, String name) {
-        for (Method m : cls.getMethods()) {
-            if (m.getName().equals(name)) {
-                Class<?>[] p = m.getParameterTypes();
-                if (p.length == 2 && p[0] == String.class && p[1] == Property[].class) {
-                    return m;
-                }
-                if (p.length == 1 && (p[0] == Property[].class || p[0] == String.class)) {
-                    return m;
-                }
-            }
-        }
-        return null;
-    }
-
-    private Object invokeFlexible(Object target, Method m, String arg) throws Exception {
-        if (m.getParameterCount() == 0) {
-            return m.invoke(target);
-        }
-        return m.invoke(target, arg);
-    }
-
-    private void showDomainMessage(String message, String title, int messageType) {
-        String safeMsg = (message == null || message.trim().isEmpty())
-                ? "Operation could not be completed."
-                : message.trim();
-        JOptionPane.showMessageDialog(this, safeMsg, title, messageType);
-    }
-
-    /**
-     * Ensures the external receipts folder exists outside the Java package.
-     */
     private void ensureReceiptsFolder() {
         File receiptsDir = new File(RECEIPTS_DIR_NAME);
         if (!receiptsDir.exists()) {
@@ -310,54 +146,28 @@ public class MainApp extends JFrame {
         }
     }
 
-    private boolean addUnitInternal(Property unit) {
-        if (unit == null || unitCount >= units.length) {
-            return false;
+    private void loadDataOnStartup() {
+        try {
+            Property[] loaded = fileStorage.loadUnits();
+            rentalManager.setUnits(loaded);
+        } catch (Exception ex) {
+            showError("Failed to load data: " + ex.getMessage());
         }
-        units[unitCount] = unit;
-        unitCount++;
-        return true;
     }
 
-    private Property findUnitById(String unitId) {
-        if (unitId == null) {
-            return null;
+    private void saveData() {
+        try {
+            fileStorage.saveUnits(rentalManager.getUnits());
+        } catch (Exception ex) {
+            showError("Failed to save data: " + ex.getMessage());
         }
-        String target = unitId.trim();
-        for (int i = 0; i < unitCount; i++) {
-            if (units[i] != null && units[i].getUnitId().equalsIgnoreCase(target)) {
-                return units[i];
-            }
-        }
-        return null;
     }
 
-    private void removeUnitAtIndex(int index) {
-        if (index < 0 || index >= unitCount) {
-            return;
-        }
-        for (int i = index; i < unitCount - 1; i++) {
-            units[i] = units[i + 1];
-        }
-        units[unitCount - 1] = null;
-        unitCount--;
-    }
-
-    /**
-     * Finds the latest payment record for a specific billing month on the given unit.
-     */
-    private PaymentRecord findPaymentForMonth(Property unit, String billingMonth) {
-        if (unit == null || billingMonth == null) {
-            return null;
-        }
-        int count = unit.getPaymentCount();
-        for (int i = count - 1; i >= 0; i--) {
-            PaymentRecord rec = unit.getPaymentAt(i);
-            if (rec != null && rec.getBillingMonth().equalsIgnoreCase(billingMonth.trim())) {
-                return rec;
-            }
-        }
-        return null;
+    private void showError(String message) {
+        String text = (message == null || message.trim().isEmpty())
+                ? "An unexpected error occurred."
+                : message.trim();
+        JOptionPane.showMessageDialog(this, text, "Notice", JOptionPane.WARNING_MESSAGE);
     }
 
     private void showScreen(String screenName) {
@@ -390,9 +200,6 @@ public class MainApp extends JFrame {
         return header;
     }
 
-    /**
-     * Builds a compact, centered 3-card dashboard placed slightly lower toward the middle.
-     */
     private JPanel buildHomeScreen() {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(PAGE_BG);
@@ -601,19 +408,18 @@ public class MainApp extends JFrame {
         return root;
     }
 
-    /**
-     * Rebuilds the landlord unit cards for the currently selected billing month.
-     */
     private void refreshLandlordUnits() {
         landlordListPanel.removeAll();
         String activeMonthStr = selectedBillingMonth.format(MONTH_FORMAT);
         landlordMonthLabel.setText("Month: " + activeMonthStr);
+
+        Property[] unitList = rentalManager.getUnits();
+        int count = rentalManager.getUnitCount();
         landlordUnitCountLabel.setText(
-                unitCount + (unitCount == 1 ? " unit" : " units")
-                        + "  |  Month " + activeMonthStr
+                count + (count == 1 ? " unit" : " units") + "  |  Month " + activeMonthStr
         );
 
-        if (unitCount == 0) {
+        if (count == 0) {
             RoundedCardPanel emptyCard = new RoundedCardPanel(14);
             emptyCard.setLayout(new BorderLayout());
             emptyCard.setBorder(new EmptyBorder(24, 24, 24, 24));
@@ -623,11 +429,12 @@ public class MainApp extends JFrame {
             emptyCard.add(emptyMsg, BorderLayout.CENTER);
             landlordListPanel.add(emptyCard);
         } else {
-            for (int i = 0; i < unitCount; i++) {
-                final int unitIndex = i;
-                final Property unit = units[i];
-                landlordListPanel.add(createLandlordUnitRow(unit, unitIndex, activeMonthStr));
-                landlordListPanel.add(Box.createVerticalStrut(12));
+            for (int i = 0; i < count; i++) {
+                Property unit = unitList[i];
+                if (unit != null) {
+                    landlordListPanel.add(createLandlordUnitRow(unit, activeMonthStr));
+                    landlordListPanel.add(Box.createVerticalStrut(12));
+                }
             }
         }
 
@@ -635,13 +442,13 @@ public class MainApp extends JFrame {
         landlordListPanel.repaint();
     }
 
-    private JPanel createLandlordUnitRow(Property unit, int unitIndex, String activeMonthStr) {
+    private JPanel createLandlordUnitRow(Property unit, String activeMonthStr) {
         RoundedCardPanel row = new RoundedCardPanel(14);
         row.setLayout(new BorderLayout(16, 0));
         row.setBorder(new EmptyBorder(16, 22, 16, 22));
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
 
-        PaymentRecord monthRecord = findPaymentForMonth(unit, activeMonthStr);
+        PaymentRecord monthRecord = rentalManager.findPaymentForMonth(unit, activeMonthStr);
         String status = (monthRecord == null)
                 ? PaymentRecord.STATUS_UNPAID
                 : monthRecord.getStatus();
@@ -689,9 +496,13 @@ public class MainApp extends JFrame {
                     "Verify payment", PRIMARY_BTN_BG, PRIMARY_BTN_HOVER, Color.WHITE
             );
             verifyBtn.addActionListener(e -> {
-                monthRecord.markVerified();
-                persistDataIfAvailable();
-                refreshLandlordUnits();
+                try {
+                    rentalManager.verifyPayment(unit.getUnitId(), activeMonthStr);
+                    saveData();
+                    refreshLandlordUnits();
+                } catch (Exception ex) {
+                    showError(ex.getMessage());
+                }
             });
             actionsPanel.add(verifyBtn);
         }
@@ -707,12 +518,16 @@ public class MainApp extends JFrame {
                     JOptionPane.YES_NO_OPTION
             );
             if (confirm == JOptionPane.YES_OPTION) {
-                removeUnitAtIndex(unitIndex);
-                if (activeTenantUnit == unit) {
-                    activeTenantUnit = null;
+                try {
+                    rentalManager.removeUnit(unit.getUnitId());
+                    if (activeTenantUnit == unit) {
+                        activeTenantUnit = null;
+                    }
+                    saveData();
+                    refreshLandlordUnits();
+                } catch (Exception ex) {
+                    showError(ex.getMessage());
                 }
-                persistDataIfAvailable();
-                refreshLandlordUnits();
             }
         });
         actionsPanel.add(deleteBtn);
@@ -727,9 +542,6 @@ public class MainApp extends JFrame {
         return row;
     }
 
-    /**
-     * Opens a dialog to create a new unit without bedrooms or furnishing fields.
-     */
     private void openNewUnitDialog() {
         JTextField unitNumberField = new JTextField(16);
         unitNumberField.setFont(new Font("SansSerif", Font.PLAIN, 15));
@@ -766,65 +578,21 @@ public class MainApp extends JFrame {
             return;
         }
 
-        String unitNumber = unitNumberField.getText().trim();
-        String password = new String(passwordField.getPassword()).trim();
-        String tenantName = tenantNameField.getText().trim();
-        String rentText = rentField.getText().trim();
-
-        if (unitNumber.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Unit number and password are required.",
-                    "Validation Error",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        if (findUnitById(unitNumber) != null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Unit " + unitNumber + " already exists.",
-                    "Duplicate Unit",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        double rent;
         try {
-            rent = Double.parseDouble(rentText);
-            if (rent < 0) {
-                throw new NumberFormatException("Negative rent");
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter a valid non-negative monthly rent.",
-                    "Invalid Amount",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
+            String unitNumber = unitNumberField.getText().trim();
+            String password = new String(passwordField.getPassword()).trim();
+            String tenantName = tenantNameField.getText().trim();
+            double rent = Double.parseDouble(rentField.getText().trim());
 
-        House created = new House(unitNumber, password, rent, tenantName, 0, false);
-        if (!addUnitInternal(created)) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Unit storage is full.",
-                    "Storage Full",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
+            House created = new House(unitNumber, password, rent, tenantName, 0, false);
+            rentalManager.addUnit(created);
+            saveData();
+            refreshLandlordUnits();
+        } catch (Exception ex) {
+            showError(ex.getMessage());
         }
-
-        persistDataIfAvailable();
-        refreshLandlordUnits();
     }
 
-    /**
-     * Prompts the user for Unit Number and Password before opening the Tenant view.
-     */
     private void promptTenantLogin() {
         JTextField unitNumberField = new JTextField(16);
         unitNumberField.setFont(new Font("SansSerif", Font.PLAIN, 15));
@@ -853,26 +621,20 @@ public class MainApp extends JFrame {
             return;
         }
 
-        String unitNumber = unitNumberField.getText().trim();
-        String password = new String(passwordField.getPassword()).trim();
+        try {
+            String unitNumber = unitNumberField.getText().trim();
+            String password = new String(passwordField.getPassword()).trim();
 
-        Property matched = findUnitById(unitNumber);
-        if (matched == null || !matched.matchesPassword(password)) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Invalid unit number or password.",
-                    "Access Denied",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
+            Property matched = rentalManager.authenticateTenant(unitNumber, password);
+            activeTenantUnit = matched;
+            pendingReceiptPath = "";
+            tenantSelectedReceiptLabel.setText("No file selected");
+            tenantMonthField.setText(YearMonth.now().format(MONTH_FORMAT));
+            tenantAmountField.setText(String.format("%.2f", matched.getMonthlyRent()));
+            showScreen(CARD_TENANT);
+        } catch (Exception ex) {
+            showError(ex.getMessage());
         }
-
-        activeTenantUnit = matched;
-        pendingReceiptPath = "";
-        tenantSelectedReceiptLabel.setText("No file selected");
-        tenantMonthField.setText(YearMonth.now().format(MONTH_FORMAT));
-        tenantAmountField.setText(String.format("%.2f", matched.getMonthlyRent()));
-        showScreen(CARD_TENANT);
     }
 
     private JPanel buildTenantScreen() {
@@ -920,9 +682,6 @@ public class MainApp extends JFrame {
         return root;
     }
 
-    /**
-     * Builds the payment submission card with tuned spacing between title, fields, and receipt.
-     */
     private JPanel buildSubmitPaymentCard() {
         RoundedCardPanel card = new RoundedCardPanel(18);
         card.setLayout(new BorderLayout(0, 10));
@@ -1083,9 +842,6 @@ public class MainApp extends JFrame {
         return item;
     }
 
-    /**
-     * Copies a selected receipt image into the external receipts folder and stores its path.
-     */
     private void chooseAndCopyReceipt() {
         if (activeTenantUnit == null) {
             return;
@@ -1115,12 +871,7 @@ public class MainApp extends JFrame {
             pendingReceiptPath = destinationFile.getPath();
             tenantSelectedReceiptLabel.setText(destinationFile.getName());
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Failed to copy receipt image: " + ex.getMessage(),
-                    "File Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            showError("Failed to copy receipt image: " + ex.getMessage());
         }
     }
 
@@ -1129,78 +880,38 @@ public class MainApp extends JFrame {
             return;
         }
 
-        String month = tenantMonthField.getText().trim();
-        String amountText = tenantAmountField.getText().trim();
-
-        if (month.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter a payment month.",
-                    "Validation Error",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        double amount;
         try {
-            amount = Double.parseDouble(amountText);
-            if (amount < 0) {
-                throw new NumberFormatException("Negative amount");
-            }
-        } catch (NumberFormatException ex) {
+            String month = tenantMonthField.getText().trim();
+            double amount = Double.parseDouble(tenantAmountField.getText().trim());
+
+            // RentalManager validates input and throws InvalidPaymentException / custom exception if invalid
+            rentalManager.submitPayment(
+                    activeTenantUnit.getUnitId(),
+                    month,
+                    amount,
+                    pendingReceiptPath
+            );
+
+            pendingReceiptPath = "";
+            tenantSelectedReceiptLabel.setText("No file selected");
+            saveData();
+            refreshTenantView();
+
             JOptionPane.showMessageDialog(
                     this,
-                    "Please enter a valid payment amount.",
-                    "Invalid Amount",
-                    JOptionPane.WARNING_MESSAGE
+                    "Payment submitted for Unit " + activeTenantUnit.getUnitId() + ".",
+                    "Submitted",
+                    JOptionPane.INFORMATION_MESSAGE
             );
-            return;
+        } catch (Exception ex) {
+            showError(ex.getMessage());
         }
-
-        PaymentRecord newRecord = new PaymentRecord(
-                month,
-                amount,
-                "",
-                PaymentRecord.STATUS_PENDING,
-                pendingReceiptPath
-        );
-
-        if (!activeTenantUnit.addPayment(newRecord)) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Payment history limit reached for this unit.",
-                    "Storage Full",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        pendingReceiptPath = "";
-        tenantSelectedReceiptLabel.setText("No file selected");
-        persistDataIfAvailable();
-        refreshTenantView();
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Payment submitted for Unit " + activeTenantUnit.getUnitId() + ".",
-                "Submitted",
-                JOptionPane.INFORMATION_MESSAGE
-        );
     }
 
-    /**
-     * Displays a scaled receipt image preview in a dialog.
-     */
     private void showReceiptPreview(String imagePath) {
         File file = new File(imagePath);
         if (!file.exists()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Receipt image not found: " + imagePath,
-                    "Missing File",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            showError("Receipt image not found: " + imagePath);
             return;
         }
 
@@ -1227,9 +938,6 @@ public class MainApp extends JFrame {
         );
     }
 
-    /**
-     * Builds the ASK AI screen with a unit selector and bottom composer bar.
-     */
     private JPanel buildAskAiScreen() {
         JPanel root = new JPanel(new BorderLayout(0, 14));
         root.setBackground(PAGE_BG);
@@ -1344,14 +1052,13 @@ public class MainApp extends JFrame {
         return root;
     }
 
-    /**
-     * Populates the ASK AI unit dropdown from the current plain unit array.
-     */
     private void refreshAskAiUnits() {
         aiUnitSelector.removeAllItems();
-        for (int i = 0; i < unitCount; i++) {
-            if (units[i] != null) {
-                aiUnitSelector.addItem(units[i].getUnitId());
+        Property[] unitList = rentalManager.getUnits();
+        int count = rentalManager.getUnitCount();
+        for (int i = 0; i < count; i++) {
+            if (unitList[i] != null) {
+                aiUnitSelector.addItem(unitList[i].getUnitId());
             }
         }
 
@@ -1366,7 +1073,7 @@ public class MainApp extends JFrame {
     private void syncSelectedAiUnit() {
         Object selected = aiUnitSelector.getSelectedItem();
         if (selected != null) {
-            Property chosen = findUnitById(selected.toString());
+            Property chosen = rentalManager.findUnitById(selected.toString());
             if (chosen != null) {
                 activeTenantUnit = chosen;
             }
@@ -1378,81 +1085,25 @@ public class MainApp extends JFrame {
         }
     }
 
-    /**
-     * Invokes teammate's AiAssistant scoped strictly to the selected unit when available.
-     */
     private void handleAskAiSubmit() {
         syncSelectedAiUnit();
         if (activeTenantUnit == null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No unit available. Add a unit first.",
-                    "ASK AI",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            showError("No unit available. Add a unit first.");
             return;
         }
 
-        String prompt = aiPromptArea.getText().trim();
-        if (prompt.isEmpty()) {
+        try {
+            String prompt = aiPromptArea.getText().trim();
+            String reply = aiAssistant.ask(activeTenantUnit, prompt);
             JOptionPane.showMessageDialog(
                     this,
-                    "Please enter a question for Unit " + activeTenantUnit.getUnitId() + ".",
-                    "ASK AI",
+                    reply,
+                    "ASK AI - Unit " + activeTenantUnit.getUnitId(),
                     JOptionPane.INFORMATION_MESSAGE
             );
-            return;
+        } catch (Exception ex) {
+            showError(ex.getMessage());
         }
-
-        if (aiAssistantInstance != null) {
-            Object reply = invokeAiAssistant(activeTenantUnit, prompt);
-            if (reply != null) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        reply.toString(),
-                        "ASK AI - Unit " + activeTenantUnit.getUnitId(),
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-                return;
-            }
-        }
-
-        JOptionPane.showMessageDialog(
-                this,
-                "AiAssistant module is not connected yet.\nSelected unit scope: Unit "
-                        + activeTenantUnit.getUnitId(),
-                "ASK AI",
-                JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-
-    private Object invokeAiAssistant(Property unit, String prompt) {
-        String[] candidateMethods = {"ask", "answer", "respond", "chat", "query"};
-        for (String name : candidateMethods) {
-            for (Method m : aiAssistantInstance.getClass().getMethods()) {
-                if (!m.getName().equals(name)) {
-                    continue;
-                }
-                Class<?>[] p = m.getParameterTypes();
-                try {
-                    if (p.length == 2 && p[0].isAssignableFrom(Property.class) && p[1] == String.class) {
-                        return m.invoke(aiAssistantInstance, unit, prompt);
-                    }
-                    if (p.length == 2 && p[0] == String.class && p[1] == String.class) {
-                        return m.invoke(aiAssistantInstance, unit.getUnitId(), prompt);
-                    }
-                    if (p.length == 1 && p[0] == String.class) {
-                        return m.invoke(aiAssistantInstance, prompt);
-                    }
-                } catch (InvocationTargetException ite) {
-                    Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
-                    return cause.getMessage();
-                } catch (Exception ignored) {
-                    // Try next matching overload.
-                }
-            }
-        }
-        return null;
     }
 
     private JTextField createCenteredField(String initialText) {
@@ -1562,9 +1213,6 @@ public class MainApp extends JFrame {
         return btn;
     }
 
-    /**
-     * Circular action button used for the bottom-right "->" send trigger.
-     */
     private static class CircleButton extends JButton {
         private final Color baseColor;
         private final Color hoverColor;
@@ -1620,9 +1268,6 @@ public class MainApp extends JFrame {
         }
     }
 
-    /**
-     * Compact rounded input box so text fields have smooth corners and clean proportions.
-     */
     private static class RoundedFieldPanel extends JPanel {
         private final int arcRadius;
 
@@ -1651,9 +1296,6 @@ public class MainApp extends JFrame {
         }
     }
 
-    /**
-     * Custom JButton painted with smooth rounded corners and hover feedback.
-     */
     private static class RoundedButton extends JButton {
         private final Color baseColor;
         private final Color hoverColor;
@@ -1711,9 +1353,6 @@ public class MainApp extends JFrame {
         }
     }
 
-    /**
-     * Pill-shaped status badge painted with smooth rounded corners.
-     */
     private static class RoundedBadgeLabel extends JLabel {
         private final int cornerRadius;
 
@@ -1734,9 +1373,6 @@ public class MainApp extends JFrame {
         }
     }
 
-    /**
-     * Rounded card panel painted cleanly using Java2D.
-     */
     private static class RoundedCardPanel extends JPanel {
         private final int arcRadius;
 
