@@ -369,22 +369,17 @@ public class MainApp {
 
         Property[] unitList = rentalManager.getUnits();
         int count = rentalManager.getUnitCount();
-        landlordUnitCountLabel.setText(
-                count + (count == 1 ? " unit" : " units") + "  |  Month " + activeMonthStr
-        );
+        landlordUnitCountLabel.setText(count + (count == 1 ? " unit" : " units") + "  |  Month " + activeMonthStr);
 
         if (count == 0) {
             UiComponents.RoundedCardPanel emptyCard = new UiComponents.RoundedCardPanel(14);
             emptyCard.setLayout(new BorderLayout());
             emptyCard.setBorder(new EmptyBorder(24, 24, 24, 24));
-            emptyCard.add(UiComponents.createLabel(
-                    "No rental units available. Click '+ New unit' to add one.",
-                    new Font("SansSerif", Font.PLAIN, 15),
-                    UiComponents.INK_MUTED,
-                    false
-            ), BorderLayout.CENTER);
+            emptyCard.add(UiComponents.createLabel("No rental units available. Click '+ New unit' to add one.", 
+                                                   new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
             landlordListPanel.add(emptyCard);
-        } else {
+        }
+        else {
             for (int i = 0; i < count; i++) {
                 if (unitList[i] != null) {
                     landlordListPanel.add(createLandlordUnitRow(unitList[i], activeMonthStr));
@@ -404,32 +399,19 @@ public class MainApp {
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
 
         PaymentRecord monthRecord = rentalManager.findPaymentForMonth(unit, activeMonthStr);
-        String status = (monthRecord == null)
-                ? PaymentRecord.STATUS_UNPAID
-                : monthRecord.getStatus();
+        String status = (monthRecord == null) ? PaymentRecord.STATUS_UNPAID : monthRecord.getStatus();
 
         JPanel leftInfo = new JPanel();
         leftInfo.setLayout(new BoxLayout(leftInfo, BoxLayout.Y_AXIS));
         leftInfo.setBackground(UiComponents.CARD_BG);
 
         String tenantDisplay = unit.getTenantName().isEmpty() ? "Unassigned" : unit.getTenantName();
-        String paidInfo = (monthRecord == null)
-                ? "Unpaid for " + activeMonthStr
-                : "Paid RM " + String.format("%.2f", monthRecord.getAmount());
+        String paidInfo = (monthRecord == null) ? "Unpaid for " + activeMonthSt : "Paid RM " + String.format("%.2f", monthRecord.getAmount());
 
-        JLabel detailLabel = UiComponents.createLabel(
-                "Tenant: " + tenantDisplay
-                        + "  |  Rent: RM " + String.format("%.2f", unit.getMonthlyRent())
-                        + "  |  " + paidInfo,
-                new Font("SansSerif", Font.PLAIN, 14),
-                UiComponents.INK_MUTED,
-                false
-        );
+        JLabel detailLabel = UiComponents.createLabel("Tenant: " + tenantDisplay + "  |  Rent: RM " + String.format("%.2f", unit.getMonthlyRent()) + "  |  " + paidInfo, new Font("SansSerif", Font.PLAIN, 14), UiComponents.INK_MUTED, false);
         detailLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
-        leftInfo.add(UiComponents.createLabel(
-                "Unit " + unit.getUnitId(), new Font("SansSerif", Font.BOLD, 17), UiComponents.INK_PRIMARY, false
-        ));
+        leftInfo.add(UiComponents.createLabel("Unit " + unit.getUnitId(), new Font("SansSerif", Font.BOLD, 17), UiComponents.INK_PRIMARY, false));
         leftInfo.add(detailLabel);
 
         JPanel actionsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
