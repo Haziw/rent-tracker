@@ -588,9 +588,7 @@ public class MainApp {
         card.setLayout(new BorderLayout(0, 10));
         card.setBorder(new EmptyBorder(22, 24, 22, 24));
 
-        JLabel title = UiComponents.createLabel(
-                "Submit a payment", new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true
-        );
+        JLabel title = UiComponents.createLabel("Submit a payment", new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true);
         title.setBorder(new EmptyBorder(0, 0, 12, 0));
 
         JPanel fieldsPanel = new JPanel();
@@ -650,9 +648,7 @@ public class MainApp {
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getViewport().setBackground(UiComponents.CARD_BG);
 
-        card.add(UiComponents.createLabel(
-                "Payment history", new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true
-        ), BorderLayout.NORTH);
+        card.add(UiComponents.createLabel("Payment history", new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         return card;
     }
@@ -663,24 +659,17 @@ public class MainApp {
         if (activeTenantUnit == null) {
             tenantActiveUnitLabel.setText("Unit -");
             tenantInfoLabel.setText("Sign in with your unit number and password to view details.");
-        } else {
+        }
+        else {
             tenantActiveUnitLabel.setText("Unit " + activeTenantUnit.getUnitId());
-            String tenantDisplay = activeTenantUnit.getTenantName().isEmpty()
-                    ? "-" : activeTenantUnit.getTenantName();
-            tenantInfoLabel.setText(
-                    "Tenant: " + tenantDisplay + "  |  Monthly rent: RM "
-                            + String.format("%.2f", activeTenantUnit.getMonthlyRent())
-            );
+            String tenantDisplay = activeTenantUnit.getTenantName().isEmpty() ? "-" : activeTenantUnit.getTenantName();
+            tenantInfoLabel.setText("Tenant: " + tenantDisplay + "  |  Monthly rent: RM " + String.format("%.2f", activeTenantUnit.getMonthlyRent()));
 
             int count = activeTenantUnit.getPaymentCount();
             if (count == 0) {
-                tenantHistoryPanel.add(UiComponents.createLabel(
-                        "No payment records submitted yet.",
-                        new Font("SansSerif", Font.PLAIN, 15),
-                        UiComponents.INK_MUTED,
-                        true
-                ));
-            } else {
+                tenantHistoryPanel.add(UiComponents.createLabel("No payment records submitted yet.", new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, true));
+            }
+            else {
                 for (int i = count - 1; i >= 0; i--) {
                     tenantHistoryPanel.add(createHistoryRow(activeTenantUnit.getPaymentAt(i)));
                     tenantHistoryPanel.add(Box.createVerticalStrut(10));
@@ -702,30 +691,15 @@ public class MainApp {
         left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
         left.setBackground(UiComponents.CARD_BG);
 
-        left.add(UiComponents.createLabel(
-                record.getBillingMonth() + "  -  RM " + String.format("%.2f", record.getAmount()),
-                new Font("SansSerif", Font.BOLD, 15),
-                UiComponents.INK_PRIMARY,
-                false
-        ));
-        left.add(UiComponents.createLabel(
-                record.hasReceiptImage() ? "Receipt attached" : "No receipt attached",
-                new Font("SansSerif", Font.PLAIN, 13),
-                UiComponents.INK_MUTED,
-                false
-        ));
+        left.add(UiComponents.createLabel(record.getBillingMonth() + "  -  RM " + String.format("%.2f", record.getAmount()), new Font("SansSerif", Font.BOLD, 15), UiComponents.INK_PRIMARY, false));
+        left.add(UiComponents.createLabel(record.hasReceiptImage() ? "Receipt attached" : "No receipt attached", new Font("SansSerif", Font.PLAIN, 13), UiComponents.INK_MUTED, false));
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setBackground(UiComponents.CARD_BG);
         right.add(UiComponents.createStatusBadge(record.getStatus()));
 
         if (record.hasReceiptImage()) {
-            JButton viewBtn = UiComponents.createRowButton(
-                    "View receipt",
-                    UiComponents.SECONDARY_BTN_BG,
-                    UiComponents.SECONDARY_BTN_HOVER,
-                    UiComponents.INK_PRIMARY
-            );
+            JButton viewBtn = UiComponents.createRowButton("View receipt", UiComponents.SECONDARY_BTN_BG, UiComponents.SECONDARY_BTN_HOVER, UiComponents.INK_PRIMARY);
             viewBtn.addActionListener(e -> showReceiptPreview(record.getReceiptImagePath()));
             right.add(viewBtn);
         }
