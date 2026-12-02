@@ -276,7 +276,8 @@ public class MainApp {
         JButton nextMonthBtn = UiComponents.createSecondaryButton("Next ->");
         nextMonthBtn.addActionListener(e -> {selectedBillingMonth = selectedBillingMonth.plusMonths(1);refreshLandlordUnits();});
 
-        JButton currentMonthBtn = UiComponents.createSecondaryButton("Current"); currentMonthBtn.addActionListener(e -> {selectedBillingMonth = YearMonth.now(); refreshLandlordUnits();});
+        JButton currentMonthBtn = UiComponents.createSecondaryButton("Current");
+        currentMonthBtn.addActionListener(e -> {selectedBillingMonth = YearMonth.now(); refreshLandlordUnits();});
 
         monthSliderBar.add(prevMonthBtn);
         monthSliderBar.add(landlordMonthLabel);
@@ -320,15 +321,13 @@ public class MainApp {
             emptyCard.setLayout(new BorderLayout());
             emptyCard.setBorder(new EmptyBorder(24, 24, 24, 24));
             emptyCard.add(UiComponents.createLabel("No rental units available. Click '+ New unit' to add one.", 
-<<<<<<< HEAD
                                                     new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
             landlordListPanel.add(emptyCard);
         } 
-=======
-                                                   new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
-            landlordListPanel.add(emptyCard);
+        new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
+        landlordListPanel.add(emptyCard);
         }
->>>>>>> 50cd4da7dd7ab546cfa2b1b50a40ef46124cfef4
+    
         else {
             for (int i = 0; i < count; i++) {
                 if (unitList[i] != null) {
