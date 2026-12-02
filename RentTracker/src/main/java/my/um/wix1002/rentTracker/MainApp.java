@@ -82,7 +82,7 @@ public class MainApp {
     private final JTextArea aiPromptArea = new JTextArea(2, 28);
     private final JLabel aiScopeLabel = new JLabel("Scope: Active unit only");
 
-    public MainApp() {  // constructor
+    public MainApp() {  // Constructor
         frame.setTitle("Rent Tracker");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(1160, 760);
