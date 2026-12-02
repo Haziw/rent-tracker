@@ -320,9 +320,15 @@ public class MainApp {
             emptyCard.setLayout(new BorderLayout());
             emptyCard.setBorder(new EmptyBorder(24, 24, 24, 24));
             emptyCard.add(UiComponents.createLabel("No rental units available. Click '+ New unit' to add one.", 
+<<<<<<< HEAD
                                                     new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
             landlordListPanel.add(emptyCard);
         } 
+=======
+                                                   new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
+            landlordListPanel.add(emptyCard);
+        }
+>>>>>>> 50cd4da7dd7ab546cfa2b1b50a40ef46124cfef4
         else {
             for (int i = 0; i < count; i++) {
                 if (unitList[i] != null) {
@@ -343,27 +349,16 @@ public class MainApp {
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
 
         PaymentRecord monthRecord = rentalManager.findPaymentForMonth(unit, activeMonthStr);
-        String status = (monthRecord == null)
-                ? PaymentRecord.STATUS_UNPAID
-                : monthRecord.getStatus();
+        String status = (monthRecord == null) ? PaymentRecord.STATUS_UNPAID : monthRecord.getStatus();
 
         JPanel leftInfo = new JPanel();
         leftInfo.setLayout(new BoxLayout(leftInfo, BoxLayout.Y_AXIS));
         leftInfo.setBackground(UiComponents.CARD_BG);
 
         String tenantDisplay = unit.getTenantName().isEmpty() ? "Unassigned" : unit.getTenantName();
-        String paidInfo = (monthRecord == null)
-                ? "Unpaid for " + activeMonthStr
-                : "Paid RM " + String.format("%.2f", monthRecord.getAmount());
+        String paidInfo = (monthRecord == null) ? "Unpaid for " + activeMonthStr : "Paid RM " + String.format("%.2f", monthRecord.getAmount());
 
-        JLabel detailLabel = UiComponents.createLabel(
-                "Tenant: " + tenantDisplay
-                        + "  |  Rent: RM " + String.format("%.2f", unit.getMonthlyRent())
-                        + "  |  " + paidInfo,
-                new Font("SansSerif", Font.PLAIN, 14),
-                UiComponents.INK_MUTED,
-                false
-        );
+        JLabel detailLabel = UiComponents.createLabel("Tenant: " + tenantDisplay + "  |  Rent: RM " + String.format("%.2f", unit.getMonthlyRent()) + "  |  " + paidInfo, new Font("SansSerif", Font.PLAIN, 14), UiComponents.INK_MUTED, false);
         detailLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
         leftInfo.add(UiComponents.createLabel("Unit " + unit.getUnitId(), new Font("SansSerif", Font.BOLD, 17), UiComponents.INK_PRIMARY, false));
