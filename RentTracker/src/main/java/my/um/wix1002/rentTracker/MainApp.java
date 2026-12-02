@@ -724,16 +724,11 @@ public class MainApp {
         }
 
         ensureReceiptsFolder();
-        String safeFileName = "unit_" + activeTenantUnit.getUnitId() + "_"
-                + System.currentTimeMillis() + "_" + sourceFile.getName().replaceAll("\\s+", "_");
+        String safeFileName = "unit_" + activeTenantUnit.getUnitId() + "_" + System.currentTimeMillis() + "_" + sourceFile.getName().replaceAll("\\s+", "_");
         File destinationFile = new File(RECEIPTS_DIR_NAME, safeFileName);
 
         try {
-            Files.copy(
-                    sourceFile.toPath(),
-                    destinationFile.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING
-            );
+            Files.copy(sourceFile.toPath(), destinationFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
             pendingReceiptPath = destinationFile.getPath();
             tenantSelectedReceiptLabel.setText(destinationFile.getName());
         } catch (IOException ex) {
@@ -750,24 +745,14 @@ public class MainApp {
             String month = tenantMonthField.getText().trim();
             double amount = Double.parseDouble(tenantAmountField.getText().trim());
 
-            rentalManager.submitPayment(
-                    activeTenantUnit.getUnitId(),
-                    month,
-                    amount,
-                    pendingReceiptPath
-            );
+            rentalManager.submitPayment(activeTenantUnit.getUnitId(), month, amount, pendingReceiptPath);
 
             pendingReceiptPath = "";
             tenantSelectedReceiptLabel.setText("No file selected");
             saveData();
             refreshTenantView();
 
-            JOptionPane.showMessageDialog(
-                    frame,
-                    "Payment submitted for Unit " + activeTenantUnit.getUnitId() + ".",
-                    "Submitted",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            JOptionPane.showMessageDialog(frame, "Payment submitted for Unit " + activeTenantUnit.getUnitId() + ".", "Submitted", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             showError(ex.getMessage());
         }
@@ -785,14 +770,8 @@ public class MainApp {
         int origH = Math.max(1, rawIcon.getIconHeight());
         double scale = Math.min(1.0, Math.min(540.0 / origW, 420.0 / origH));
 
-        Image scaledImg = rawIcon.getImage().getScaledInstance(
-                Math.max(1, (int) Math.round(origW * scale)),
-                Math.max(1, (int) Math.round(origH * scale)),
-                Image.SCALE_SMOOTH
-        );
-        JOptionPane.showMessageDialog(
-                frame, new JLabel(new ImageIcon(scaledImg)), "Receipt: " + file.getName(), JOptionPane.PLAIN_MESSAGE
-        );
+        Image scaledImg = rawIcon.getImage().getScaledInstance(Math.max(1, (int) Math.round(origW * scale)), Math.max(1, (int) Math.round(origH * scale)), Image.SCALE_SMOOTH);
+        JOptionPane.showMessageDialog(frame, new JLabel(new ImageIcon(scaledImg)), "Receipt: " + file.getName(), JOptionPane.PLAIN_MESSAGE);
     }
 
     private JPanel buildAskAiScreen() {
@@ -816,9 +795,7 @@ public class MainApp {
         aiScopeLabel.setFont(new Font("SansSerif", Font.PLAIN, 15));
         aiScopeLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
-        titleGroup.add(UiComponents.createLabel(
-                "ASK AI", new Font("Serif", Font.BOLD, 32), UiComponents.INK_PRIMARY, true
-        ));
+        titleGroup.add(UiComponents.createLabel("ASK AI", new Font("Serif", Font.BOLD, 32), UiComponents.INK_PRIMARY, true));
         titleGroup.add(aiScopeLabel);
 
         aiUnitSelector.setFont(new Font("SansSerif", Font.BOLD, 15));
@@ -829,9 +806,7 @@ public class MainApp {
 
         JPanel unitSelectRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 4));
         unitSelectRow.setBackground(UiComponents.PAGE_BG);
-        unitSelectRow.add(UiComponents.createLabel(
-                "Select unit:", new Font("SansSerif", Font.BOLD, 15), UiComponents.INK_PRIMARY, false
-        ));
+        unitSelectRow.add(UiComponents.createLabel("Select unit:", new Font("SansSerif", Font.BOLD, 15), UiComponents.INK_PRIMARY, false));
         unitSelectRow.add(aiUnitSelector);
 
         JPanel headerStack = new JPanel();
@@ -866,13 +841,7 @@ public class MainApp {
         promptScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
         promptScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        UiComponents.CircleButton sendCircleBtn = new UiComponents.CircleButton(
-                "->",
-                UiComponents.PRIMARY_BTN_BG,
-                UiComponents.PRIMARY_BTN_HOVER,
-                Color.WHITE,
-                44
-        );
+        UiComponents.CircleButton sendCircleBtn = new UiComponents.CircleButton("->", UiComponents.PRIMARY_BTN_BG, UiComponents.PRIMARY_BTN_HOVER, Color.WHITE, 44);
         sendCircleBtn.setFont(new Font("SansSerif", Font.BOLD, 16));
         sendCircleBtn.addActionListener(e -> handleAskAiSubmit());
 
@@ -928,11 +897,7 @@ public class MainApp {
                 activeTenantUnit = chosen;
             }
         }
-        aiScopeLabel.setText(
-                activeTenantUnit != null
-                        ? "Selected unit: Unit " + activeTenantUnit.getUnitId()
-                        : "No unit available"
-        );
+        aiScopeLabel.setText(activeTenantUnit != null ? "Selected unit: Unit " + activeTenantUnit.getUnitId() : "No unit available");
     }
 
     private void handleAskAiSubmit() {
@@ -945,12 +910,7 @@ public class MainApp {
         try {
             String prompt = aiPromptArea.getText().trim();
             String reply = aiAssistant.ask(activeTenantUnit, prompt);
-            JOptionPane.showMessageDialog(
-                    frame,
-                    reply,
-                    "ASK AI - Unit " + activeTenantUnit.getUnitId(),
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            JOptionPane.showMessageDialog(frame, reply, "ASK AI - Unit " + activeTenantUnit.getUnitId(), JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             showError(ex.getMessage());
         }
