@@ -61,9 +61,7 @@ final class UiComponents {
     }
 
     static JButton createSecondaryButton(String text) {
-        RoundedButton btn = new RoundedButton(
-                text, SECONDARY_BTN_BG, SECONDARY_BTN_HOVER, INK_PRIMARY, 14
-        );
+        RoundedButton btn = new RoundedButton(text, SECONDARY_BTN_BG, SECONDARY_BTN_HOVER, INK_PRIMARY, 14);
         btn.setFont(new Font("SansSerif", Font.BOLD, 14));
         btn.setBorder(new EmptyBorder(9, 16, 9, 16));
         return btn;
@@ -107,13 +105,7 @@ final class UiComponents {
         private final Color hoverColor;
         private boolean hovered = false;
 
-        CircleButton(
-                String text,
-                Color baseColor,
-                Color hoverColor,
-                Color textColor,
-                int diameter
-        ) {
+        CircleButton(String text, Color baseColor, Color hoverColor, Color textColor, int diameter) {
             super(text);
             this.baseColor = baseColor;
             this.hoverColor = hoverColor;
@@ -190,13 +182,7 @@ final class UiComponents {
         private final int cornerRadius;
         private boolean hovered = false;
 
-        RoundedButton(
-                String text,
-                Color baseColor,
-                Color hoverColor,
-                Color textColor,
-                int cornerRadius
-        ) {
+        RoundedButton(String text, Color baseColor, Color hoverColor, Color textColor, int cornerRadius) {
             super(text);
             this.baseColor = baseColor;
             this.hoverColor = hoverColor;
@@ -229,9 +215,7 @@ final class UiComponents {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            Color fill = !isEnabled()
-                    ? baseColor.darker()
-                    : (hovered ? hoverColor : baseColor);
+            Color fill = !isEnabled() ? baseColor.darker() : (hovered ? hoverColor : baseColor);
 
             g2.setColor(fill);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), cornerRadius, cornerRadius);

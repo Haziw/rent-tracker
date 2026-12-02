@@ -142,9 +142,7 @@ public class MainApp {
     }
 
     private void showError(String message) {
-        String text = (message == null || message.trim().isEmpty())
-                ? "An unexpected error occurred."
-                : message.trim();
+        String text = (message == null || message.trim().isEmpty()) ? "An unexpected error occurred." : message.trim();
         JOptionPane.showMessageDialog(frame, text, "Notice", JOptionPane.WARNING_MESSAGE);
     }
 
@@ -152,11 +150,12 @@ public class MainApp {
         if (CARD_LANDLORD.equals(screenName)) {
             selectedBillingMonth = YearMonth.now();
             refreshLandlordUnits();
-        } else if (CARD_TENANT.equals(screenName)) {
-            refreshTenantView();
-        } else if (CARD_ASK_AI.equals(screenName)) {
-            refreshAskAiUnits();
         }
+        else if (CARD_TENANT.equals(screenName))
+            refreshTenantView();
+        else if (CARD_ASK_AI.equals(screenName))
+            refreshAskAiUnits();
+        
         cardLayout.show(cardContainer, screenName);
     }
 
@@ -165,19 +164,8 @@ public class MainApp {
         header.setBackground(UiComponents.HEADER_BG);
         header.setBorder(new EmptyBorder(15, 40, 15, 40));
 
-        header.add(
-                UiComponents.createLabel("Rent Tracker", new Font("SansSerif", Font.BOLD, 20), Color.WHITE, false),
-                BorderLayout.WEST
-        );
-        header.add(
-                UiComponents.createLabel(
-                        "Clear monthly rent & receipts",
-                        new Font("SansSerif", Font.PLAIN, 15),
-                        new Color(225, 236, 241),
-                        false
-                ),
-                BorderLayout.EAST
-        );
+        header.add(UiComponents.createLabel("Rent Tracker", new Font("SansSerif", Font.BOLD, 20), Color.WHITE, false),BorderLayout.WEST);
+        header.add(UiComponents.createLabel("Clear monthly rent & receipts",new Font("SansSerif", Font.PLAIN, 15),new Color(225, 236, 241),false),BorderLayout.EAST);
         return header;
     }
 
@@ -191,45 +179,21 @@ public class MainApp {
         heroPanel.setBackground(UiComponents.PAGE_BG);
         heroPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel title = UiComponents.createLabel(
-                "Rent, without guesswork.", new Font("Serif", Font.BOLD, 40), UiComponents.INK_PRIMARY, true
-        );
+        JLabel title = UiComponents.createLabel("Rent, without guesswork.", new Font("Serif", Font.BOLD, 40), UiComponents.INK_PRIMARY, true);
         title.setBorder(new EmptyBorder(8, 0, 8, 0));
 
-        heroPanel.add(UiComponents.createLabel(
-                "RENT TRACKER", new Font("SansSerif", Font.BOLD, 14), UiComponents.INK_MUTED, true
-        ));
+        heroPanel.add(UiComponents.createLabel("RENT TRACKER", new Font("SansSerif", Font.BOLD, 14), UiComponents.INK_MUTED, true));
         heroPanel.add(title);
-        heroPanel.add(UiComponents.createLabel(
-                "Simple tracking for landlords, tenants, and active unit checks.",
-                new Font("SansSerif", Font.PLAIN, 17),
-                UiComponents.INK_MUTED,
-                true
-        ));
+        heroPanel.add(UiComponents.createLabel("Simple tracking for landlords, tenants, and active unit checks.",new Font("SansSerif", Font.PLAIN, 17),UiComponents.INK_MUTED,true));
 
         JPanel cardsGrid = new JPanel(new GridLayout(1, 3, 20, 20));
         cardsGrid.setBackground(UiComponents.PAGE_BG);
         cardsGrid.setPreferredSize(new Dimension(930, 255));
         cardsGrid.setMaximumSize(new Dimension(980, 275));
 
-        cardsGrid.add(createCenteredRoleCard(
-                "Landlord",
-                "Manage units, check monthly status, and verify receipts.",
-                "Landlord ->",
-                e -> showScreen(CARD_LANDLORD)
-        ));
-        cardsGrid.add(createCenteredRoleCard(
-                "Tenant",
-                "Sign in with unit number and password to submit rent.",
-                "Tenant ->",
-                e -> promptTenantLogin()
-        ));
-        cardsGrid.add(createCenteredRoleCard(
-                "ASK AI",
-                "Select a unit and check its payment status or details.",
-                "ASK AI ->",
-                e -> showScreen(CARD_ASK_AI)
-        ));
+        cardsGrid.add(createCenteredRoleCard("Landlord", "Manage units, check monthly status, and verify receipts.", "Landlord ->", e -> showScreen(CARD_LANDLORD)));
+        cardsGrid.add(createCenteredRoleCard("Tenant", "Sign in with unit number and password to submit rent.", "Tenant ->",e -> promptTenantLogin()));
+        cardsGrid.add(createCenteredRoleCard("ASK AI", "Select a unit and check its payment status or details.", "ASK AI ->", e -> showScreen(CARD_ASK_AI)));
 
         JPanel centerStage = new JPanel();
         centerStage.setLayout(new BoxLayout(centerStage, BoxLayout.Y_AXIS));
@@ -243,12 +207,7 @@ public class MainApp {
         return root;
     }
 
-    private JPanel createCenteredRoleCard(
-            String headingText,
-            String descriptionText,
-            String buttonText,
-            ActionListener action
-    ) {
+    private JPanel createCenteredRoleCard(String headingText, String descriptionText, String buttonText, ActionListener action) {
         UiComponents.RoundedCardPanel card = new UiComponents.RoundedCardPanel(18);
         card.setLayout(new BorderLayout(0, 16));
         card.setBorder(new EmptyBorder(22, 20, 22, 20));
@@ -266,10 +225,7 @@ public class MainApp {
         JButton btn = UiComponents.createPrimaryButton(buttonText);
         btn.addActionListener(action);
 
-        card.add(
-                UiComponents.createLabel(headingText, new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true),
-                BorderLayout.NORTH
-        );
+        card.add(UiComponents.createLabel(headingText, new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true),BorderLayout.NORTH);
         card.add(desc, BorderLayout.CENTER);
         card.add(wrapFlowCenter(btn), BorderLayout.SOUTH);
         return card;
@@ -304,35 +260,23 @@ public class MainApp {
         landlordUnitCountLabel.setFont(new Font("SansSerif", Font.PLAIN, 15));
         landlordUnitCountLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
-        leftTitleStack.add(UiComponents.createLabel(
-                "Rental units", new Font("Serif", Font.BOLD, 32), UiComponents.INK_PRIMARY, false
-        ));
+        leftTitleStack.add(UiComponents.createLabel("Rental units", new Font("Serif", Font.BOLD, 32), UiComponents.INK_PRIMARY, false));
         leftTitleStack.add(landlordUnitCountLabel);
 
         JPanel monthSliderBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
         monthSliderBar.setBackground(UiComponents.PAGE_BG);
 
         JButton prevMonthBtn = UiComponents.createSecondaryButton("<- Prev");
-        prevMonthBtn.addActionListener(e -> {
-            selectedBillingMonth = selectedBillingMonth.minusMonths(1);
-            refreshLandlordUnits();
-        });
+        prevMonthBtn.addActionListener(e -> {selectedBillingMonth = selectedBillingMonth.minusMonths(1); refreshLandlordUnits();});
 
         landlordMonthLabel.setForeground(UiComponents.INK_PRIMARY);
         landlordMonthLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         landlordMonthLabel.setBorder(new EmptyBorder(0, 8, 0, 8));
 
         JButton nextMonthBtn = UiComponents.createSecondaryButton("Next ->");
-        nextMonthBtn.addActionListener(e -> {
-            selectedBillingMonth = selectedBillingMonth.plusMonths(1);
-            refreshLandlordUnits();
-        });
+        nextMonthBtn.addActionListener(e -> {selectedBillingMonth = selectedBillingMonth.plusMonths(1);refreshLandlordUnits();});
 
-        JButton currentMonthBtn = UiComponents.createSecondaryButton("Current");
-        currentMonthBtn.addActionListener(e -> {
-            selectedBillingMonth = YearMonth.now();
-            refreshLandlordUnits();
-        });
+        JButton currentMonthBtn = UiComponents.createSecondaryButton("Current"); currentMonthBtn.addActionListener(e -> {selectedBillingMonth = YearMonth.now(); refreshLandlordUnits();});
 
         monthSliderBar.add(prevMonthBtn);
         monthSliderBar.add(landlordMonthLabel);
@@ -369,22 +313,17 @@ public class MainApp {
 
         Property[] unitList = rentalManager.getUnits();
         int count = rentalManager.getUnitCount();
-        landlordUnitCountLabel.setText(
-                count + (count == 1 ? " unit" : " units") + "  |  Month " + activeMonthStr
-        );
+        landlordUnitCountLabel.setText(count + (count == 1 ? " unit" : " units") + "  |  Month " + activeMonthStr);
 
         if (count == 0) {
             UiComponents.RoundedCardPanel emptyCard = new UiComponents.RoundedCardPanel(14);
             emptyCard.setLayout(new BorderLayout());
             emptyCard.setBorder(new EmptyBorder(24, 24, 24, 24));
-            emptyCard.add(UiComponents.createLabel(
-                    "No rental units available. Click '+ New unit' to add one.",
-                    new Font("SansSerif", Font.PLAIN, 15),
-                    UiComponents.INK_MUTED,
-                    false
-            ), BorderLayout.CENTER);
+            emptyCard.add(UiComponents.createLabel("No rental units available. Click '+ New unit' to add one.", 
+                                                    new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
             landlordListPanel.add(emptyCard);
-        } else {
+        } 
+        else {
             for (int i = 0; i < count; i++) {
                 if (unitList[i] != null) {
                     landlordListPanel.add(createLandlordUnitRow(unitList[i], activeMonthStr));
