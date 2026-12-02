@@ -29,9 +29,8 @@ public class PaymentRecord {
     }
 
     public void setBillingMonth(String billingMonth) {
-        if (billingMonth == null || billingMonth.trim().isEmpty()) {
+        if (billingMonth == null || billingMonth.trim().isEmpty())
             throw new IllegalArgumentException("Billing month cannot be empty.");
-        }
         this.billingMonth = billingMonth.trim();
     }
 
@@ -40,9 +39,8 @@ public class PaymentRecord {
     }
 
     public void setAmount(double amount) {
-        if (amount < 0) {
+        if (amount < 0)
             throw new IllegalArgumentException("Payment amount cannot be negative.");
-        }
         this.amount = amount;
     }
 
@@ -64,9 +62,7 @@ public class PaymentRecord {
             return;
         }
         String normalized = status.trim().toUpperCase();
-        if (!normalized.equals(STATUS_UNPAID)
-                && !normalized.equals(STATUS_PENDING)
-                && !normalized.equals(STATUS_VERIFIED)) {
+        if (!normalized.equals(STATUS_UNPAID) && !normalized.equals(STATUS_PENDING) && !normalized.equals(STATUS_VERIFIED)) {
             throw new IllegalArgumentException("Invalid payment status: " + status);
         }
         this.status = normalized;
@@ -80,16 +76,10 @@ public class PaymentRecord {
         this.receiptImagePath = (receiptImagePath == null) ? "" : receiptImagePath.trim();
     }
 
-    /**
-     * Checks whether a receipt image path is attached to this payment record.
-     */
     public boolean hasReceiptImage() {
         return receiptImagePath != null && !receiptImagePath.isEmpty();
     }
 
-    /**
-     * Marks this payment record as verified by the landlord.
-     */
     public void markVerified() {
         this.status = STATUS_VERIFIED;
     }

@@ -460,7 +460,7 @@ public class MainApp {
             String tenantName = tenantNameField.getText().trim();
             double rent = Double.parseDouble(rentField.getText().trim());
 
-            House created = new House(unitNumber, password, rent, tenantName);
+            Property created = new House(unitNumber, password, rent, tenantName);  // data
             rentalManager.addUnit(created);  // 6b. call addUnit method (in RentalManager class)
             saveData();  // 6b. call saveData method (line 135)
             refreshLandlordUnits();  // 6b. call refreshLandlordUnits method (line 311)

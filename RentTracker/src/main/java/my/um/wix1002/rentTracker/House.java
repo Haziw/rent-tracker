@@ -6,7 +6,8 @@ public class House extends Property {
         super(unitId, password, monthlyRent, tenantName, DEFAULT_MAX_PAYMENTS);
     }
 
-    public House(String unitId, String password, double monthlyRent, String tenantName, int maxPayments) {
-        super(unitId, password, monthlyRent, tenantName, maxPayments);
+    @Override
+    public String getPropertyType() {
+        return "House";
     }
 }
