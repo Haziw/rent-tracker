@@ -8,7 +8,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
@@ -81,6 +80,7 @@ public class MainApp {
     private final JComboBox<String> aiUnitSelector = new JComboBox<>();
     private final JTextArea aiPromptArea = new JTextArea(2, 28);
     private final JLabel aiScopeLabel = new JLabel("Scope: Active unit only");
+    private JTextArea aiResponseArea = new JTextArea();
 
     public MainApp() {  // Constructor
         frame.setTitle("Rent Tracker");
@@ -101,26 +101,27 @@ public class MainApp {
         frame.setLayout(new BorderLayout());
         frame.getContentPane().setBackground(UiComponents.PAGE_BG);
 
-        frame.add(buildHeaderBar(), BorderLayout.NORTH);  // 4. call buildHeaderBar method {line 162)
+        frame.add(buildHeaderBar(), BorderLayout.NORTH);  // 4. call buildHeaderBar method (line 162)
 
         cardContainer.setBackground(UiComponents.PAGE_BG);
         cardContainer.add(buildHomeScreen(), CARD_HOME);
         cardContainer.add(buildLandlordScreen(), CARD_LANDLORD);
-        cardContainer.add(buildTenantScreen(), CARD_TENANT);  
-        cardContainer.add(buildAskAiScreen(), CARD_ASK_AI);  
+        cardContainer.add(buildTenantScreen(), CARD_TENANT);
+        cardContainer.add(buildAskAiScreen(), CARD_ASK_AI);
 
         frame.add(cardContainer, BorderLayout.CENTER);
         showScreen(CARD_HOME);  // 5. call buildHomeScreen method (line 172)
     }
 
-    public void showWindow() {  // Makes the main window visible  
+    public void showWindow() {  // Makes the main window visible
         frame.setVisible(true);
     }
 
     private void ensureReceiptsFolder() {  // Creates the receipts directory if it doesn't exist
         File receiptsDir = new File(RECEIPTS_DIR_NAME);
-        if (!receiptsDir.exists())
+        if (!receiptsDir.exists()) {
             receiptsDir.mkdirs();
+        }
     }
 
     private void loadDataOnStartup() {  // Loads saved units from storage into the manager
@@ -132,15 +133,15 @@ public class MainApp {
         }
     }
 
-    private void saveData() {  // Saves units from manager to storage 
+    private void saveData() {  // Saves units from manager to storage
         try {
-            fileStorage.saveUnits(rentalManager.getUnits());  
-        } catch (Exception ex) {
+            fileStorage.saveUnits(rentalManager.getUnits());
+        } catch (IOException ex) {
             showError("Failed to save data: " + ex.getMessage());
         }
     }
 
-    private void showError(String message) {  //  Displays an error message dialog 
+    private void showError(String message) {  // Displays an error message dialog
         String text = (message == null || message.trim().isEmpty()) ? "An unexpected error occurred." : message.trim();
         JOptionPane.showMessageDialog(frame, text, "Notice", JOptionPane.WARNING_MESSAGE);
     }
@@ -149,17 +150,15 @@ public class MainApp {
         if (CARD_LANDLORD.equals(screenName)) {
             selectedBillingMonth = YearMonth.now();
             refreshLandlordUnits();
-        } 
-        else if (CARD_TENANT.equals(screenName)) {
+        } else if (CARD_TENANT.equals(screenName)) {
             refreshTenantView();  // (line 611)
-        } 
-        else if (CARD_ASK_AI.equals(screenName)) {
+        } else if (CARD_ASK_AI.equals(screenName)) {
             refreshAskAiUnits();  // (line 831)
         }
         cardLayout.show(cardContainer, screenName);
     }
 
-    private JPanel buildHeaderBar() {  // Builds the top app header bar    
+    private JPanel buildHeaderBar() {  // Builds the top app header bar
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(UiComponents.HEADER_BG);
         header.setBorder(new EmptyBorder(15, 40, 15, 40));
@@ -169,7 +168,7 @@ public class MainApp {
         return header;
     }
 
-    private JPanel buildHomeScreen() {  // Builds the home screen with 3 navigation cards  
+    private JPanel buildHomeScreen() {  // Builds the home screen with 3 navigation cards
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(UiComponents.PAGE_BG);
         root.setBorder(new EmptyBorder(36, 48, 36, 48));
@@ -183,7 +182,7 @@ public class MainApp {
         heroPanel.add(UiComponents.createLabel("RENT TRACKER", new Font("SansSerif", Font.BOLD, 14), UiComponents.INK_MUTED, true));
         heroPanel.add(title);
         heroPanel.add(UiComponents.createLabel("Simple tracking for landlords, tenants, and active unit checks.",
-                                               new Font("SansSerif", Font.PLAIN, 17), UiComponents.INK_MUTED, true));
+                new Font("SansSerif", Font.PLAIN, 17), UiComponents.INK_MUTED, true));
 
         JPanel cardsGrid = new JPanel(new GridLayout(1, 3, 20, 20));
         cardsGrid.setBackground(UiComponents.PAGE_BG);
@@ -191,11 +190,11 @@ public class MainApp {
         cardsGrid.setMaximumSize(new Dimension(980, 275));
 
         cardsGrid.add(createCenteredRoleCard("Landlord", "Manage units, check monthly status, and verify receipts.", "Landlord ->",
-                                             e -> showScreen(CARD_LANDLORD)));  // 6. call buildLandlordScreen method (line 235)
-        cardsGrid.add(createCenteredRoleCard("Tenant", "Sign in with unit number and password to submit rent.", "Tenant ->", 
-                                             e -> promptTenantLogin()));  // 6. call promptTenantLogin method (line 472)
+                e -> showScreen(CARD_LANDLORD)));  // 6. call buildLandlordScreen method (line 235)
+        cardsGrid.add(createCenteredRoleCard("Tenant", "Sign in with unit number and password to submit rent.", "Tenant ->",
+                e -> promptTenantLogin()));  // 6. call promptTenantLogin method (line 472)
         cardsGrid.add(createCenteredRoleCard("ASK AI", "Select a unit and check its payment status or details.", "ASK AI ->",
-                                             e -> showScreen(CARD_ASK_AI)));  // 6. call buildAskAiScreen method (line 734)
+                e -> showScreen(CARD_ASK_AI)));  // 6. call buildAskAiScreen method (line 734)
         JPanel centerStage = new JPanel();
         centerStage.setLayout(new BoxLayout(centerStage, BoxLayout.Y_AXIS));
         centerStage.setBackground(UiComponents.PAGE_BG);
@@ -208,7 +207,7 @@ public class MainApp {
         return root;
     }
 
-    private JPanel createCenteredRoleCard(String headingText, String descriptionText, String buttonText, ActionListener action) {  // Builds an individual navigation card 
+    private JPanel createCenteredRoleCard(String headingText, String descriptionText, String buttonText, ActionListener action) {  // Builds an individual navigation card
         UiComponents.RoundedCardPanel card = new UiComponents.RoundedCardPanel(18);
         card.setLayout(new BorderLayout(0, 16));
         card.setBorder(new EmptyBorder(22, 20, 22, 20));
@@ -226,13 +225,13 @@ public class MainApp {
         JButton btn = UiComponents.createPrimaryButton(buttonText);
         btn.addActionListener(action);
 
-        card.add(UiComponents.createLabel(headingText, new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true),BorderLayout.NORTH);
+        card.add(UiComponents.createLabel(headingText, new Font("SansSerif", Font.BOLD, 20), UiComponents.INK_PRIMARY, true), BorderLayout.NORTH);
         card.add(desc, BorderLayout.CENTER);
         card.add(wrapFlowCenter(btn), BorderLayout.SOUTH);
         return card;
     }
 
-    private JPanel buildLandlordScreen() {  // Builds the landlord management screen 
+    private JPanel buildLandlordScreen() {  // Builds the landlord management screen
         JPanel root = new JPanel(new BorderLayout(0, 14));
         root.setBackground(UiComponents.PAGE_BG);
         root.setBorder(new EmptyBorder(24, 0, 24, 0));
@@ -268,17 +267,26 @@ public class MainApp {
         monthSliderBar.setBackground(UiComponents.PAGE_BG);
 
         JButton prevMonthBtn = UiComponents.createSecondaryButton("<- Prev");
-        prevMonthBtn.addActionListener(e -> {selectedBillingMonth = selectedBillingMonth.minusMonths(1); refreshLandlordUnits();});
+        prevMonthBtn.addActionListener(e -> {
+            selectedBillingMonth = selectedBillingMonth.minusMonths(1);
+            refreshLandlordUnits();
+        });
 
         landlordMonthLabel.setForeground(UiComponents.INK_PRIMARY);
         landlordMonthLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         landlordMonthLabel.setBorder(new EmptyBorder(0, 8, 0, 8));
 
         JButton nextMonthBtn = UiComponents.createSecondaryButton("Next ->");
-        nextMonthBtn.addActionListener(e -> {selectedBillingMonth = selectedBillingMonth.plusMonths(1); refreshLandlordUnits();});
+        nextMonthBtn.addActionListener(e -> {
+            selectedBillingMonth = selectedBillingMonth.plusMonths(1);
+            refreshLandlordUnits();
+        });
 
         JButton currentMonthBtn = UiComponents.createSecondaryButton("Current");
-        currentMonthBtn.addActionListener(e -> {selectedBillingMonth = YearMonth.now(); refreshLandlordUnits();});
+        currentMonthBtn.addActionListener(e -> {
+            selectedBillingMonth = YearMonth.now();
+            refreshLandlordUnits();
+        });
 
         monthSliderBar.add(prevMonthBtn);
         monthSliderBar.add(landlordMonthLabel);
@@ -322,10 +330,9 @@ public class MainApp {
             emptyCard.setLayout(new BorderLayout());
             emptyCard.setBorder(new EmptyBorder(24, 24, 24, 24));
             emptyCard.add(UiComponents.createLabel("No rental units available. Click '+ New unit' to add one.",
-                                                   new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
+                    new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, false), BorderLayout.CENTER);
             landlordListPanel.add(emptyCard);
-        } 
-        else {
+        } else {
             for (int i = 0; i < count; i++) {
                 if (unitList[i] != null) {
                     landlordListPanel.add(createLandlordUnitRow(unitList[i], activeMonthStr));  // 6d. call createLandlordUnitRow method (line 341)
@@ -338,7 +345,7 @@ public class MainApp {
         landlordListPanel.repaint();
     }
 
-    private JPanel createLandlordUnitRow(Property unit, String activeMonthStr) {  // Builds a single landlord unit row/card  
+    private JPanel createLandlordUnitRow(Property unit, String activeMonthStr) {  // Builds a single landlord unit row/card
         UiComponents.RoundedCardPanel row = new UiComponents.RoundedCardPanel(14);
         row.setLayout(new BorderLayout(16, 0));
         row.setBorder(new EmptyBorder(16, 22, 16, 22));
@@ -354,8 +361,8 @@ public class MainApp {
         String tenantDisplay = unit.getTenantName().isEmpty() ? "Unassigned" : unit.getTenantName();
         String paidInfo = (monthRecord == null) ? "Unpaid for " + activeMonthStr : "Paid RM " + String.format("%.2f", monthRecord.getAmount());
 
-        JLabel detailLabel = UiComponents.createLabel("Tenant: " + tenantDisplay + "  |  Rent: RM " + String.format("%.2f", unit.getMonthlyRent()) +
-                                                      "  |  " + paidInfo, new Font("SansSerif", Font.PLAIN, 14), UiComponents.INK_MUTED, false);
+        JLabel detailLabel = UiComponents.createLabel("Tenant: " + tenantDisplay + "  |  Rent: RM " + String.format("%.2f", unit.getMonthlyRent())
+                + "  |  " + paidInfo, new Font("SansSerif", Font.PLAIN, 14), UiComponents.INK_MUTED, false);
         detailLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
         leftInfo.add(UiComponents.createLabel("Unit " + unit.getUnitId(), new Font("SansSerif", Font.BOLD, 17), UiComponents.INK_PRIMARY, false));
@@ -372,26 +379,25 @@ public class MainApp {
 
         if (monthRecord != null && PaymentRecord.STATUS_PENDING.equals(status)) {
             JButton verifyBtn = UiComponents.createRowButton("Verify payment", UiComponents.PRIMARY_BTN_BG, UiComponents.PRIMARY_BTN_HOVER, Color.WHITE);
-            
+
             verifyBtn.addActionListener(e -> {
                 try {
                     rentalManager.verifyPayment(unit.getUnitId(), activeMonthStr);
-                    saveData(); // (line 135)
+                    saveData();  // (line 135)
                     refreshLandlordUnits();  // (line 311)
-                } 
-                catch (Exception ex) {
+                } catch (InvalidPaymentException ex) {
                     showError(ex.getMessage());
                 }
             });
-            
+
             actionsPanel.add(verifyBtn);
         }
 
         JButton deleteBtn = UiComponents.createRowButton("Delete", UiComponents.DANGER_BG, UiComponents.DANGER_HOVER, UiComponents.DANGER_FG);
-        
+
         deleteBtn.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(frame, "Delete Unit " + unit.getUnitId() + " and its payment records?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
-            
+
             if (confirm == JOptionPane.YES_OPTION) {
                 try {
                     rentalManager.removeUnit(unit.getUnitId());
@@ -400,13 +406,12 @@ public class MainApp {
                     }
                     saveData();  // (line 135)
                     refreshLandlordUnits();  // (line 311)
-                } 
-                catch (Exception ex) {
+                } catch (RuntimeException ex) {
                     showError(ex.getMessage());
                 }
             }
         });
-        
+
         actionsPanel.add(deleteBtn);
 
         JPanel rightGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
@@ -419,8 +424,8 @@ public class MainApp {
         return row;
     }
 
-    private JPanel buildFormPanel(String[] labels, Component[] fields) {  // Builds a Swing form panel from labels and fields 
-        JPanel form = new JPanel(new GridBagLayout());
+    private JPanel buildFormPanel(String[] labels, Component[] fields) {  // Builds a Swing form panel from labels and fields
+        JPanel form = new JPanel(new java.awt.GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(8, 8, 8, 8);
         gbc.anchor = GridBagConstraints.WEST;
@@ -440,14 +445,14 @@ public class MainApp {
         return form;
     }
 
-    private void openNewUnitDialog() {  // Opens dialog to add a new rental unit 
+    private void openNewUnitDialog() {  // Opens dialog to add a new rental unit
         JTextField unitNumberField = new JTextField(16);
         JPasswordField passwordField = new JPasswordField(16);
         JTextField tenantNameField = new JTextField(16);
         JTextField rentField = new JTextField(16);
 
         JPanel form = buildFormPanel(new String[]{"Unit number:", "Password:", "Tenant name:", "Monthly rent (RM):"},
-                                     new Component[]{unitNumberField, passwordField, tenantNameField, rentField});
+                new Component[]{unitNumberField, passwordField, tenantNameField, rentField});
 
         int result = JOptionPane.showConfirmDialog(frame, form, "New Rental Unit", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) {
@@ -464,12 +469,14 @@ public class MainApp {
             rentalManager.addUnit(created);  // 6b. call addUnit method (in RentalManager class)
             saveData();  // 6b. call saveData method (line 135)
             refreshLandlordUnits();  // 6b. call refreshLandlordUnits method (line 311)
-        } catch (Exception ex) {
+        } catch (NumberFormatException ex) {
+            showError("Please enter a valid number for monthly rent.");
+        } catch (DuplicateUnitException | StorageFullException ex) {
             showError(ex.getMessage());
         }
     }
 
-    private void promptTenantLogin() {  // Opens tenant login dialog and authenticates 
+    private void promptTenantLogin() {  // Opens tenant login dialog and authenticates
         JTextField unitNumberField = new JTextField(16);
         JPasswordField passwordField = new JPasswordField(16);
 
@@ -485,18 +492,23 @@ public class MainApp {
             String password = new String(passwordField.getPassword()).trim();
 
             Property matched = rentalManager.authenticateTenant(unitNumber, password);  // 6a. call authenticateTenant method (in RentalManager class)
+            if (matched == null) {
+                showError("Invalid unit number or password.");
+                return;
+            }
+
             activeTenantUnit = matched;
             pendingReceiptPath = "";
             tenantSelectedReceiptLabel.setText("No file selected");
             tenantMonthField.setText(YearMonth.now().format(MONTH_FORMAT));
             tenantAmountField.setText(String.format("%.2f", matched.getMonthlyRent()));
             showScreen(CARD_TENANT);  // 6b. call buildTenantScreen method (line 499)
-        } catch (Exception ex) {
+        } catch (RuntimeException ex) {
             showError(ex.getMessage());
         }
     }
 
-    private JPanel buildTenantScreen() {  //  Builds the tenant payment screen 
+    private JPanel buildTenantScreen() {  // Builds the tenant payment screen
         JPanel root = new JPanel(new BorderLayout(0, 18));
         root.setBackground(UiComponents.PAGE_BG);
         root.setBorder(new EmptyBorder(24, 48, 28, 48));
@@ -505,7 +517,10 @@ public class MainApp {
         topBar.setBackground(UiComponents.PAGE_BG);
 
         JButton backBtn = UiComponents.createSecondaryButton("<- Back");
-        backBtn.addActionListener(e -> {activeTenantUnit = null; showScreen(CARD_HOME);});
+        backBtn.addActionListener(e -> {
+            activeTenantUnit = null;
+            showScreen(CARD_HOME);
+        });
         topBar.add(backBtn, BorderLayout.WEST);
 
         JPanel headerInfo = new JPanel();
@@ -538,7 +553,7 @@ public class MainApp {
         return root;
     }
 
-    private JPanel buildSubmitPaymentCard() {  // Builds the tenant payment submission card 
+    private JPanel buildSubmitPaymentCard() {  // Builds the tenant payment submission card
         UiComponents.RoundedCardPanel card = new UiComponents.RoundedCardPanel(18);
         card.setLayout(new BorderLayout(0, 10));
         card.setBorder(new EmptyBorder(22, 24, 22, 24));
@@ -581,7 +596,7 @@ public class MainApp {
 
         JButton submitBtn = UiComponents.createPrimaryButton("Submit payment");
         submitBtn.setFont(labelFont);
-        submitBtn.addActionListener(e -> handleSubmitPayment()); // 6f. call handleSubmitPayment method (line 696)
+        submitBtn.addActionListener(e -> handleSubmitPayment());  // 6f. call handleSubmitPayment method (line 696)
 
         card.add(title, BorderLayout.NORTH);
         card.add(fieldsPanel, BorderLayout.CENTER);
@@ -589,7 +604,7 @@ public class MainApp {
         return card;
     }
 
-    private JPanel buildPaymentHistoryCard() {  // Builds the tenant payment history card 
+    private JPanel buildPaymentHistoryCard() {  // Builds the tenant payment history card
         UiComponents.RoundedCardPanel card = new UiComponents.RoundedCardPanel(18);
         card.setLayout(new BorderLayout(0, 12));
         card.setBorder(new EmptyBorder(22, 24, 22, 24));
@@ -608,14 +623,13 @@ public class MainApp {
         return card;
     }
 
-    private void refreshTenantView() {  //  Refreshes the tenant's payment history view 
+    private void refreshTenantView() {  // Refreshes the tenant's payment history view
         tenantHistoryPanel.removeAll();
 
         if (activeTenantUnit == null) {
             tenantActiveUnitLabel.setText("Unit -");
             tenantInfoLabel.setText("Sign in with your unit number and password to view details.");
-        }
-        else {
+        } else {
             tenantActiveUnitLabel.setText("Unit " + activeTenantUnit.getUnitId());
             String tenantDisplay = activeTenantUnit.getTenantName().isEmpty() ? "-" : activeTenantUnit.getTenantName();
             tenantInfoLabel.setText("Tenant: " + tenantDisplay + "  |  Monthly rent: RM " + String.format("%.2f", activeTenantUnit.getMonthlyRent()));
@@ -623,8 +637,7 @@ public class MainApp {
             int count = activeTenantUnit.getPaymentCount();
             if (count == 0) {
                 tenantHistoryPanel.add(UiComponents.createLabel("No payment records submitted yet.", new Font("SansSerif", Font.PLAIN, 15), UiComponents.INK_MUTED, true));
-            } 
-            else {
+            } else {
                 for (int i = count - 1; i >= 0; i--) {
                     tenantHistoryPanel.add(createHistoryRow(activeTenantUnit.getPaymentAt(i)));
                     tenantHistoryPanel.add(Box.createVerticalStrut(10));
@@ -636,7 +649,7 @@ public class MainApp {
         tenantHistoryPanel.repaint();
     }
 
-    private JPanel createHistoryRow(PaymentRecord record) {  // Builds a single payment history row  
+    private JPanel createHistoryRow(PaymentRecord record) {  // Builds a single payment history row
         UiComponents.RoundedCardPanel item = new UiComponents.RoundedCardPanel(14);
         item.setLayout(new BorderLayout(10, 4));
         item.setBorder(new EmptyBorder(12, 16, 12, 16));
@@ -646,10 +659,10 @@ public class MainApp {
         left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
         left.setBackground(UiComponents.CARD_BG);
 
-        left.add(UiComponents.createLabel(record.getBillingMonth() + "  -  RM " + String.format("%.2f", record.getAmount()), 
-                                          new Font("SansSerif", Font.BOLD, 15), UiComponents.INK_PRIMARY, false));
+        left.add(UiComponents.createLabel(record.getBillingMonth() + "  -  RM " + String.format("%.2f", record.getAmount()),
+                new Font("SansSerif", Font.BOLD, 15), UiComponents.INK_PRIMARY, false));
         left.add(UiComponents.createLabel(record.hasReceiptImage() ? "Receipt attached" : "No receipt attached",
-                                          new Font("SansSerif", Font.PLAIN, 13), UiComponents.INK_MUTED, false));
+                new Font("SansSerif", Font.PLAIN, 13), UiComponents.INK_MUTED, false));
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setBackground(UiComponents.CARD_BG);
@@ -666,7 +679,7 @@ public class MainApp {
         return item;
     }
 
-    private void chooseAndCopyReceipt() {  // Opens file chooser and copies receipt into receipts/ 
+    private void chooseAndCopyReceipt() {  // Opens file chooser and copies receipt into receipts/
         if (activeTenantUnit == null) {
             return;
         }
@@ -693,7 +706,7 @@ public class MainApp {
         }
     }
 
-    private void handleSubmitPayment() {  // Handles tenant payment submission logic 
+    private void handleSubmitPayment() {  // Handles tenant payment submission logic
         if (activeTenantUnit == null) {
             return;
         }
@@ -710,12 +723,14 @@ public class MainApp {
             refreshTenantView();  // (line 611)
 
             JOptionPane.showMessageDialog(frame, "Payment submitted for Unit " + activeTenantUnit.getUnitId() + ".", "Submitted", JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
+        } catch (NumberFormatException ex) {
+            showError("Please enter a valid payment amount.");
+        } catch (InvalidPaymentException | StorageFullException ex) {
             showError(ex.getMessage());
         }
     }
 
-    private void showReceiptPreview(String imagePath) {  //  Displays a receipt image 
+    private void showReceiptPreview(String imagePath) {  // Displays a receipt image
         File file = new File(imagePath);
         if (!file.exists()) {
             showError("Receipt image not found: " + imagePath);
@@ -731,7 +746,7 @@ public class MainApp {
         JOptionPane.showMessageDialog(frame, new JLabel(new ImageIcon(scaledImg)), "Receipt: " + file.getName(), JOptionPane.PLAIN_MESSAGE);
     }
 
-    private JPanel buildAskAiScreen() {  // Builds the AI chat screen UI 
+    private JPanel buildAskAiScreen() {  // Builds the AI chat screen UI
         JPanel root = new JPanel(new BorderLayout(0, 14));
         root.setBackground(UiComponents.PAGE_BG);
         root.setBorder(new EmptyBorder(24, 48, 28, 48));
@@ -779,6 +794,36 @@ public class MainApp {
         outerCard.setBorder(new EmptyBorder(18, 22, 18, 22));
         outerCard.setPreferredSize(new Dimension(820, 380));
         outerCard.setMaximumSize(new Dimension(880, 430));
+
+        // Kawasan jawapan AI di tengah-tengah kad (di atas kotak soalan)
+        if (aiResponseArea == null) {
+            aiResponseArea = new JTextArea();
+        }
+        aiResponseArea.setEditable(false);
+        aiResponseArea.setLineWrap(true);
+        aiResponseArea.setWrapStyleWord(true);
+        aiResponseArea.setOpaque(false);
+        aiResponseArea.setBackground(UiComponents.FIELD_BG);
+        aiResponseArea.setForeground(UiComponents.INK_PRIMARY);
+        aiResponseArea.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        aiResponseArea.setText("Ask a question about the selected unit below.");
+
+        JScrollPane responseScroll = new JScrollPane(aiResponseArea);
+        responseScroll.setBorder(BorderFactory.createEmptyBorder());
+        responseScroll.setOpaque(false);
+        responseScroll.getViewport().setOpaque(false);
+
+        UiComponents.RoundedFieldPanel responseBox = new UiComponents.RoundedFieldPanel(18);
+        responseBox.setLayout(new BorderLayout());
+        responseBox.setBorder(new EmptyBorder(12, 14, 12, 14));
+        responseBox.add(responseScroll, BorderLayout.CENTER);
+
+        JPanel replyCenterArea = new JPanel(new BorderLayout());
+        replyCenterArea.setBackground(UiComponents.CARD_BG);
+        replyCenterArea.setBorder(new EmptyBorder(4, 6, 4, 6));
+        replyCenterArea.add(responseBox, BorderLayout.CENTER);
+
+        outerCard.add(replyCenterArea, BorderLayout.CENTER);
 
         UiComponents.RoundedFieldPanel composerBox = new UiComponents.RoundedFieldPanel(18);
         composerBox.setLayout(new BorderLayout(10, 0));
@@ -828,7 +873,7 @@ public class MainApp {
         return root;
     }
 
-    private void refreshAskAiUnits() {  // Loads units into the AI dropdown 
+    private void refreshAskAiUnits() {  // Loads units into the AI dropdown
         aiUnitSelector.removeAllItems();
         Property[] unitList = rentalManager.getUnits();
         int count = rentalManager.getUnitCount();
@@ -840,46 +885,49 @@ public class MainApp {
 
         if (activeTenantUnit != null) {
             aiUnitSelector.setSelectedItem(activeTenantUnit.getUnitId());
-        } 
-        else if (aiUnitSelector.getItemCount() > 0) {
+        } else if (aiUnitSelector.getItemCount() > 0) {
             aiUnitSelector.setSelectedIndex(0);
         }
         syncSelectedAiUnit();
     }
 
-    private void syncSelectedAiUnit() {  // Syncs the selected AI unit and updates scope label 
+    private void syncSelectedAiUnit() {  // Syncs the selected AI unit and updates scope label
         Object selected = aiUnitSelector.getSelectedItem();
         if (selected != null) {
-            Property chosen = rentalManager.findUnitById(selected.toString());  // 6c. call findUnitById method (in AiAssistant class)
-            if (chosen != null)
+            Property chosen = rentalManager.findUnitById(selected.toString());  // 6c. call findUnitById method (in RentalManager class)
+            if (chosen != null) {
                 activeTenantUnit = chosen;
+            }
         }
         aiScopeLabel.setText(activeTenantUnit != null ? "Selected unit: Unit " + activeTenantUnit.getUnitId() : "No unit available");
     }
 
-    private void handleAskAiSubmit() {  // Syncs the selected AI unit and updates scope label 
-        syncSelectedAiUnit();  // 6b. call syncSelectedAiUnit method (line 850)
+    private void handleAskAiSubmit() {
+        syncSelectedAiUnit();
         if (activeTenantUnit == null) {
             showError("No unit available. Add a unit first.");
             return;
         }
 
         String prompt = aiPromptArea.getText().trim();
-        String combinedPrompt = "Unit info: " + activeTenantUnit.getSummary()
-                + " | Question: " + (prompt.isEmpty() ? "Summarize payment status." : prompt);
+        String question = prompt.isEmpty() ? "Summarize payment status." : prompt;
+        String unitContext = activeTenantUnit.getSummary();
+        String fullPrompt = "Unit info: " + unitContext + " | Question: " + question;
+
         String reply;
         try {
-            reply = aiHelper.ask(combinedPrompt);  // 6d. call ask method (in AIHelper class)
+            reply = aiHelper.askAI(fullPrompt);
         } catch (AIServiceException ex) {
-            reply = "Fallback summary (" + ex.getMessage() + "):\n" + activeTenantUnit.getSummary();
-        } catch (Exception ex) {
-            reply = "Fallback summary: " + activeTenantUnit.getSummary();
+            reply = "Fallback summary (" + ex.getMessage() + "):\n" + unitContext;
         }
-        aiHelper.logReply(activeTenantUnit.getUnitId(), prompt, reply);
-        JOptionPane.showMessageDialog(frame, reply, "ASK AI - Unit " + activeTenantUnit.getUnitId(), JOptionPane.INFORMATION_MESSAGE);
-    }
 
-    private JTextField createCenteredField(String initialText) {  // Creates a centered JTextField 
+        // Letak terus di dalam skrin ASK_AI (bukan JOptionPane)
+        aiResponseArea.setText(reply);
+        aiResponseArea.setCaretPosition(0);
+    }
+    
+
+    private JTextField createCenteredField(String initialText) {  // Creates a centered JTextField
         JTextField field = new JTextField(initialText);
         field.setHorizontalAlignment(JTextField.CENTER);
         field.setFont(new Font("SansSerif", Font.BOLD, 17));
@@ -906,11 +954,11 @@ public class MainApp {
         wrapper.add(comp);
         return wrapper;
     }
-    
+
     public static void main(String[] args) {  // Entry point
         SwingUtilities.invokeLater(() -> {
             MainApp app = new MainApp();  // 1. Call MainApp constructor (line 85)
-            app.showWindow();  //  7. Call showWindow method (line 116)
+            app.showWindow();  // 7. Call showWindow method (line 116)
         });
     }
 }
