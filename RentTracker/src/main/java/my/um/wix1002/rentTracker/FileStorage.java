@@ -199,12 +199,15 @@ public class FileStorage {
     }
 
     private Property createPropertyByType(String type, String unitId, String password, double rent, String tenantName) {
-        if ("Apartment".equalsIgnoreCase(type)) {
-            return new Apartment(unitId, password, rent, tenantName);
+        if ("Shop".equalsIgnoreCase(type)) {
+            return new Shop(unitId, password, rent, tenantName);
+        }
+        if ("Office".equalsIgnoreCase(type)) {
+            return new Office(unitId, password, rent, tenantName);
         }
         return new House(unitId, password, rent, tenantName);
     }
-
+    
     private String sanitize(String value) {
         if (value == null) {
             return "";

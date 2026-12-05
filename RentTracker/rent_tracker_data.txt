@@ -1,5 +1,0 @@
-UNIT|House|A-1|123|900.0|Adam
-PAYMENT|2026-12|900.0|VERIFIED||Submitted via Rent Tracker
-UNIT|House|A-2|123|800.0|Ali
-PAYMENT|2026-12|800.0|PENDING||Submitted via Rent Tracker
-UNIT|House|B-1|123|1200.0|Abu

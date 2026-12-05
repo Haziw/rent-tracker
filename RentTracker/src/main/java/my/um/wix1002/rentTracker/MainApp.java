@@ -445,14 +445,17 @@ public class MainApp {
         return form;
     }
 
-    private void openNewUnitDialog() {  // Opens dialog to add a new rental unit
+    private void openNewUnitDialog() {  // Opens dialog to add a new rental unit (House, Shop, or Office)
+        JComboBox<String> typeComboBox = new JComboBox<>(new String[]{"House", "Shop", "Office"});
         JTextField unitNumberField = new JTextField(16);
         JPasswordField passwordField = new JPasswordField(16);
         JTextField tenantNameField = new JTextField(16);
         JTextField rentField = new JTextField(16);
 
-        JPanel form = buildFormPanel(new String[]{"Unit number:", "Password:", "Tenant name:", "Monthly rent (RM):"},
-                new Component[]{unitNumberField, passwordField, tenantNameField, rentField});
+        JPanel form = buildFormPanel(
+                new String[]{"Property type:", "Unit number:", "Password:", "Tenant name:", "Monthly rent (RM):"},
+                new Component[]{typeComboBox, unitNumberField, passwordField, tenantNameField, rentField}
+        );
 
         int result = JOptionPane.showConfirmDialog(frame, form, "New Rental Unit", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) {
@@ -460,22 +463,42 @@ public class MainApp {
         }
 
         try {
+            String selectedType = (String) typeComboBox.getSelectedItem();
             String unitNumber = unitNumberField.getText().trim();
             String password = new String(passwordField.getPassword()).trim();
             String tenantName = tenantNameField.getText().trim();
             double rent = Double.parseDouble(rentField.getText().trim());
 
-            Property created = new House(unitNumber, password, rent, tenantName);  // data
-            rentalManager.addUnit(created);  // 6b. call addUnit method (in RentalManager class)
-            saveData();  // 6b. call saveData method (line 135)
-            refreshLandlordUnits();  // 6b. call refreshLandlordUnits method (line 311)
+            if (unitNumber.isEmpty()) {
+                showError("Please enter a unit number.");
+                return;
+            }
+            if (rent <= 0) {
+                showError("Monthly rent must be greater than 0.");
+                return;
+            }
+
+            Property created;
+            if ("Shop".equalsIgnoreCase(selectedType)) {
+                created = new Shop(unitNumber, password, rent, tenantName);
+            } else if ("Office".equalsIgnoreCase(selectedType)) {
+                created = new Office(unitNumber, password, rent, tenantName);
+            } else {
+                created = new House(unitNumber, password, rent, tenantName);
+            }
+
+            rentalManager.addUnit(created);
+            saveData();
+            refreshLandlordUnits();
         } catch (NumberFormatException ex) {
             showError("Please enter a valid number for monthly rent.");
         } catch (DuplicateUnitException | StorageFullException ex) {
             showError(ex.getMessage());
+        } catch (RuntimeException ex) {
+            showError(ex.getMessage());
         }
     }
-
+    
     private void promptTenantLogin() {  // Opens tenant login dialog and authenticates
         JTextField unitNumberField = new JTextField(16);
         JPasswordField passwordField = new JPasswordField(16);

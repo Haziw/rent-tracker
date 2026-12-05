@@ -1,43 +1,30 @@
 package my.um.wix1002.rentTracker;
 
-/**
- * Abstract base class representing a rental property unit, its credentials, and payment records.
- */
 public abstract class Property {
-    public static final int DEFAULT_MAX_PAYMENTS = 50;
+
+    private static final int MAX_PAYMENTS = 100;
+
     private String unitId;
     private String password;
     private double monthlyRent;
     private String tenantName;
-    private PaymentRecord[] payments;
-    private int paymentCount;
+
+    private final PaymentRecord[] payments = new PaymentRecord[MAX_PAYMENTS];
+    private int paymentCount = 0;
 
     public Property(String unitId, String password, double monthlyRent, String tenantName) {
-        this(unitId, password, monthlyRent, tenantName, DEFAULT_MAX_PAYMENTS);
+        this.unitId = unitId;
+        this.password = password;
+        this.monthlyRent = monthlyRent;
+        this.tenantName = (tenantName == null || tenantName.trim().isEmpty()) ? "Vacant" : tenantName.trim();
     }
-
-    public Property(String unitId, String password, double monthlyRent, String tenantName, int maxPayments) {
-        setUnitId(unitId);
-        setPassword(password);
-        setMonthlyRent(monthlyRent);
-        setTenantName(tenantName);
-
-        int capacity = (maxPayments <= 0) ? DEFAULT_MAX_PAYMENTS : maxPayments;
-        this.payments = new PaymentRecord[capacity];
-        this.paymentCount = 0;
-    }
-
-    public abstract String getPropertyType();
 
     public String getUnitId() {
         return unitId;
     }
 
     public void setUnitId(String unitId) {
-        if (unitId == null || unitId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Unit number cannot be empty.");
-        }
-        this.unitId = unitId.trim();
+        this.unitId = unitId;
     }
 
     public String getPassword() {
@@ -45,10 +32,7 @@ public abstract class Property {
     }
 
     public void setPassword(String password) {
-        if (password == null || password.trim().isEmpty()) {
-            throw new IllegalArgumentException("Unit password cannot be empty.");
-        }
-        this.password = password.trim();
+        this.password = password;
     }
 
     public double getMonthlyRent() {
@@ -56,9 +40,6 @@ public abstract class Property {
     }
 
     public void setMonthlyRent(double monthlyRent) {
-        if (monthlyRent < 0) {
-            throw new IllegalArgumentException("Monthly rent cannot be negative.");
-        }
         this.monthlyRent = monthlyRent;
     }
 
@@ -67,29 +48,11 @@ public abstract class Property {
     }
 
     public void setTenantName(String tenantName) {
-        this.tenantName = (tenantName == null) ? "" : tenantName.trim();
-    }
-
-    public PaymentRecord[] getPayments() {
-        return payments;
-    }
-
-    public int getPaymentCount() {
-        return paymentCount;
-    }
-
-    public boolean matchesPassword(String inputPassword) {
-        if (inputPassword == null) {
-            return false;
-        }
-        return this.password.equals(inputPassword.trim());
+        this.tenantName = (tenantName == null || tenantName.trim().isEmpty()) ? "Vacant" : tenantName.trim();
     }
 
     public boolean addPayment(PaymentRecord record) {
-        if (record == null) {
-            throw new IllegalArgumentException("Payment record cannot be null.");
-        }
-        if (paymentCount >= payments.length) {
+        if (record == null || paymentCount >= payments.length) {
             return false;
         }
         payments[paymentCount] = record;
@@ -97,32 +60,53 @@ public abstract class Property {
         return true;
     }
 
+    public int getPaymentCount() {
+        return paymentCount;
+    }
+
     public PaymentRecord getPaymentAt(int index) {
         if (index < 0 || index >= paymentCount) {
-            throw new IndexOutOfBoundsException("Invalid payment index: " + index);
+            return null;
         }
         return payments[index];
     }
 
-    public PaymentRecord getLatestPayment() {
-        if (paymentCount == 0) {
-            return null;
-        }
-        return payments[paymentCount - 1];
+    public PaymentRecord[] getPayments() {
+        return payments;
     }
 
-    public String getLatestPaymentStatus() {
-        PaymentRecord latest = getLatestPayment();
-        if (latest == null) {
-            return PaymentRecord.STATUS_UNPAID;
+    public boolean matchesPassword(String inputPassword) {
+        if (inputPassword == null || this.password == null) {
+            return false;
         }
-        return latest.getStatus();
+        return this.password.equals(inputPassword.trim());
+    }
+    
+    public boolean authenticate(String inputUnitId, String inputPassword) {
+        if (inputUnitId == null || inputPassword == null) {
+            return false;
+        }
+        return this.unitId.equalsIgnoreCase(inputUnitId.trim())
+                && this.password.equals(inputPassword.trim());
+    }
+
+    public abstract String getPropertyType();
+
+    public double getExtraCharge() {
+        return 0.0;
+    }
+
+    public double getTotalMonthlyCharge() {
+        return monthlyRent + getExtraCharge();
     }
 
     public String getSummary() {
-        return "Unit " + unitId + " [" + getPropertyType() + "] | Tenant: "
-                + (tenantName.isEmpty() ? "-" : tenantName)
-                + " | Rent: RM " + String.format("%.2f", monthlyRent)
-                + " | Status: " + getLatestPaymentStatus();
+        return String.format("[%s] Unit %s | Tenant: %s | Base Rent: RM%.2f | Extra: RM%.2f | Total: RM%.2f",
+                getPropertyType(),
+                unitId,
+                tenantName,
+                monthlyRent,
+                getExtraCharge(),
+                getTotalMonthlyCharge());
     }
 }
