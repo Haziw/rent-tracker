@@ -17,9 +17,6 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Custom rounded Swing widgets and shared UI styling helpers for Rent Tracker.
- */
 final class UiComponents {
     static final Color HEADER_BG = new Color(45, 83, 102);
     static final Color PAGE_BG = new Color(245, 247, 250);
@@ -39,53 +36,71 @@ final class UiComponents {
 
     static final Dimension ROW_CHIP_SIZE = new Dimension(132, 36);
     static final Dimension INPUT_BOX_SIZE = new Dimension(270, 44);
+    private static final int CIRCLE_SIZE = 44;
 
     private UiComponents() {
     }
 
+    static Font sans(int style, int size) {
+        return new Font("SansSerif", style, size);
+    }
+
+    static Font serif(int size) {
+        return new Font("Serif", Font.BOLD, size);
+    }
+
+    static void fixSize(JComponent component, Dimension size) {
+        component.setPreferredSize(size);
+        component.setMinimumSize(size);
+        component.setMaximumSize(size);
+    }
+
     static JLabel createLabel(String text, Font font, Color color, boolean centered) {
-        JLabel lbl = new JLabel(text, centered ? SwingConstants.CENTER : SwingConstants.LEFT);
-        lbl.setFont(font);
-        lbl.setForeground(color);
+        JLabel label = new JLabel(text, centered ? SwingConstants.CENTER : SwingConstants.LEFT);
+        label.setFont(font);
+        label.setForeground(color);
         if (centered) {
-            lbl.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            label.setAlignmentX(JComponent.CENTER_ALIGNMENT);
         }
-        return lbl;
+        return label;
     }
 
     static JButton createPrimaryButton(String text) {
-        RoundedButton btn = new RoundedButton(text, PRIMARY_BTN_BG, PRIMARY_BTN_HOVER, Color.WHITE, 14);
-        btn.setFont(new Font("SansSerif", Font.BOLD, 14));
-        btn.setBorder(new EmptyBorder(10, 18, 10, 18));
-        return btn;
+        RoundedButton button = new RoundedButton(text, PRIMARY_BTN_BG, PRIMARY_BTN_HOVER, Color.WHITE, 14);
+        button.setFont(sans(Font.BOLD, 14));
+        button.setBorder(new EmptyBorder(10, 18, 10, 18));
+        return button;
     }
 
     static JButton createSecondaryButton(String text) {
-        RoundedButton btn = new RoundedButton(text, SECONDARY_BTN_BG, SECONDARY_BTN_HOVER, INK_PRIMARY, 14);
-        btn.setFont(new Font("SansSerif", Font.BOLD, 14));
-        btn.setBorder(new EmptyBorder(9, 16, 9, 16));
-        return btn;
+        RoundedButton button = new RoundedButton(text, SECONDARY_BTN_BG, SECONDARY_BTN_HOVER, INK_PRIMARY, 14);
+        button.setFont(sans(Font.BOLD, 14));
+        button.setBorder(new EmptyBorder(9, 16, 9, 16));
+        return button;
     }
 
     static JButton createRowButton(String text, Color baseColor, Color hoverColor, Color textColor) {
-        RoundedButton btn = new RoundedButton(text, baseColor, hoverColor, textColor, 16);
-        btn.setFont(new Font("SansSerif", Font.BOLD, 12));
-        btn.setPreferredSize(ROW_CHIP_SIZE);
-        btn.setMinimumSize(ROW_CHIP_SIZE);
-        btn.setMaximumSize(ROW_CHIP_SIZE);
-        btn.setBorder(new EmptyBorder(4, 10, 4, 10));
-        return btn;
+        RoundedButton button = new RoundedButton(text, baseColor, hoverColor, textColor, 16);
+        button.setFont(sans(Font.BOLD, 12));
+        button.setBorder(new EmptyBorder(4, 10, 4, 10));
+        fixSize(button, ROW_CHIP_SIZE);
+        return button;
+    }
+
+    static JButton createCircleButton(String text) {
+        RoundedButton button = new RoundedButton(text, PRIMARY_BTN_BG, PRIMARY_BTN_HOVER, Color.WHITE, CIRCLE_SIZE);
+        button.setFont(sans(Font.BOLD, 16));
+        fixSize(button, new Dimension(CIRCLE_SIZE, CIRCLE_SIZE));
+        return button;
     }
 
     static JLabel createStatusBadge(String status) {
-        String normalized = (status == null) ? PaymentRecord.STATUS_UNPAID : status.toUpperCase();
+        String normalized = status == null ? PaymentRecord.STATUS_UNPAID : status.toUpperCase();
         RoundedBadgeLabel badge = new RoundedBadgeLabel(normalized, 16);
         badge.setHorizontalAlignment(SwingConstants.CENTER);
-        badge.setFont(new Font("SansSerif", Font.BOLD, 12));
-        badge.setPreferredSize(ROW_CHIP_SIZE);
-        badge.setMinimumSize(ROW_CHIP_SIZE);
-        badge.setMaximumSize(ROW_CHIP_SIZE);
+        badge.setFont(sans(Font.BOLD, 12));
         badge.setBorder(new EmptyBorder(4, 10, 4, 10));
+        fixSize(badge, ROW_CHIP_SIZE);
 
         if (PaymentRecord.STATUS_VERIFIED.equals(normalized)) {
             badge.setBackground(new Color(223, 242, 232));
@@ -100,173 +115,100 @@ final class UiComponents {
         return badge;
     }
 
-    static class CircleButton extends JButton {
-        private final Color baseColor;
-        private final Color hoverColor;
-        private boolean hovered = false;
-
-        CircleButton(String text, Color baseColor, Color hoverColor, Color textColor, int diameter) {
-            super(text);
-            this.baseColor = baseColor;
-            this.hoverColor = hoverColor;
-
-            Dimension size = new Dimension(diameter, diameter);
-            setPreferredSize(size);
-            setMinimumSize(size);
-            setMaximumSize(size);
-
-            setForeground(textColor);
-            setContentAreaFilled(false);
-            setFocusPainted(false);
-            setBorderPainted(false);
-            setOpaque(false);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    hovered = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hovered = false;
-                    repaint();
-                }
-            });
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(hovered ? hoverColor : baseColor);
-            g2.fillOval(0, 0, getWidth(), getHeight());
-            g2.dispose();
-            super.paintComponent(g);
-        }
+    static JPanel createCard(int arc) {
+        return new RoundedPanel(CARD_BG, arc);
     }
 
-    static class RoundedFieldPanel extends JPanel {
-        private final int arcRadius;
-
-        RoundedFieldPanel(int arcRadius) {
-            this.arcRadius = arcRadius;
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            int w = getWidth();
-            int h = getHeight();
-
-            g2.setColor(FIELD_BG);
-            g2.fillRoundRect(0, 0, w - 1, h - 1, arcRadius, arcRadius);
-
-            g2.setColor(LINE_COLOR);
-            g2.setStroke(new BasicStroke(1.2f));
-            g2.drawRoundRect(0, 0, w - 1, h - 1, arcRadius, arcRadius);
-
-            g2.dispose();
-            super.paintComponent(g);
-        }
+    static JPanel createFieldBox(int arc) {
+        return new RoundedPanel(FIELD_BG, arc);
     }
 
-    static class RoundedButton extends JButton {
-        private final Color baseColor;
-        private final Color hoverColor;
-        private final int cornerRadius;
-        private boolean hovered = false;
+    private static void enableAntialiasing(Graphics2D g2) {
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    }
 
-        RoundedButton(String text, Color baseColor, Color hoverColor, Color textColor, int cornerRadius) {
-            super(text);
-            this.baseColor = baseColor;
-            this.hoverColor = hoverColor;
-            this.cornerRadius = cornerRadius;
+    private static class RoundedPanel extends JPanel {
+        private final Color fill;
+        private final int arc;
 
-            setForeground(textColor);
-            setContentAreaFilled(false);
-            setFocusPainted(false);
-            setBorderPainted(false);
+        RoundedPanel(Color fill, int arc) {
+            this.fill = fill;
+            this.arc = arc;
             setOpaque(false);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    hovered = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hovered = false;
-                    repaint();
-                }
-            });
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            Color fill = !isEnabled() ? baseColor.darker() : (hovered ? hoverColor : baseColor);
-
+            enableAntialiasing(g2);
             g2.setColor(fill);
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), cornerRadius, cornerRadius);
-            g2.dispose();
-            super.paintComponent(g);
-        }
-    }
-
-    static class RoundedBadgeLabel extends JLabel {
-        private final int cornerRadius;
-
-        RoundedBadgeLabel(String text, int cornerRadius) {
-            super(text);
-            this.cornerRadius = cornerRadius;
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(getBackground());
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), cornerRadius, cornerRadius);
-            g2.dispose();
-            super.paintComponent(g);
-        }
-    }
-
-    static class RoundedCardPanel extends JPanel {
-        private final int arcRadius;
-
-        RoundedCardPanel(int arcRadius) {
-            this.arcRadius = arcRadius;
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            int w = getWidth();
-            int h = getHeight();
-
-            g2.setColor(CARD_BG);
-            g2.fillRoundRect(0, 0, w - 1, h - 1, arcRadius, arcRadius);
-
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
             g2.setColor(LINE_COLOR);
             g2.setStroke(new BasicStroke(1f));
-            g2.drawRoundRect(0, 0, w - 1, h - 1, arcRadius, arcRadius);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
 
+    private static class RoundedButton extends JButton {
+        private final Color baseColor;
+        private final Color hoverColor;
+        private final int arc;
+        private boolean hovered = false;
+
+        RoundedButton(String text, Color baseColor, Color hoverColor, Color textColor, int arc) {
+            super(text);
+            this.baseColor = baseColor;
+            this.hoverColor = hoverColor;
+            this.arc = arc;
+            setForeground(textColor);
+            setContentAreaFilled(false);
+            setFocusPainted(false);
+            setBorderPainted(false);
+            setOpaque(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            enableAntialiasing(g2);
+            g2.setColor(!isEnabled() ? baseColor.darker() : (hovered ? hoverColor : baseColor));
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private static class RoundedBadgeLabel extends JLabel {
+        private final int arc;
+
+        RoundedBadgeLabel(String text, int arc) {
+            super(text);
+            this.arc = arc;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            enableAntialiasing(g2);
+            g2.setColor(getBackground());
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
             g2.dispose();
             super.paintComponent(g);
         }
