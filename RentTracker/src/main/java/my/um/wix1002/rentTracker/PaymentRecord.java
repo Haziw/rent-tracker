@@ -83,15 +83,4 @@ public class PaymentRecord {
     public void markVerified() {
         this.status = STATUS_VERIFIED;
     }
-    
-    private String referenceNote;
-    private String imagePath;
-
-    public PaymentRecord(String month, double amount, String referenceNote, String imagePath) {
-        this.month = month;
-        this.amount = amount;
-        this.referenceNote = referenceNote;
-        this.imagePath = imagePath;
-        this.status = "PENDING"; // Default status
-    }
 }
