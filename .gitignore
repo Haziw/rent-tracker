@@ -23,7 +23,8 @@
 hs_err_pid*
 replay_pid*
 
-
-
-config.txt
 target/
+
+rent_tracker_data.txt
+ai_log.txt
+receipts/
