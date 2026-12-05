@@ -40,7 +40,7 @@ import javax.swing.border.EmptyBorder;
 /**
  * Thin Swing UI layer for Rent Tracker using an explicit JFrame instance.
  * Delegates unit/payment logic to RentalManager, file I/O to FileStorage,
- * AI queries to AiAssistant, and catches domain exceptions for UI display.
+ * AI queries to AIHelper, and catches domain exceptions for UI display.
  */
 public class MainApp {
     private static final String CARD_HOME = "HOME";
@@ -58,7 +58,7 @@ public class MainApp {
 
     private final RentalManager rentalManager;
     private final FileStorage fileStorage;
-    private final AiAssistant aiAssistant;
+    private final AIHelper aiHelper;
 
     private Property activeTenantUnit = null;
     private YearMonth selectedBillingMonth = YearMonth.now();
@@ -94,7 +94,7 @@ public class MainApp {
 
         this.rentalManager = new RentalManager();
         this.fileStorage = new FileStorage(STORAGE_FILE_NAME);
-        this.aiAssistant = new AiAssistant();
+        this.aiHelper = new AIHelper();
 
         loadDataOnStartup();  // 3. call loadDataOnStartup method (line 126)
 
@@ -864,13 +864,19 @@ public class MainApp {
             return;
         }
 
+        String prompt = aiPromptArea.getText().trim();
+        String combinedPrompt = "Unit info: " + activeTenantUnit.getSummary()
+                + " | Question: " + (prompt.isEmpty() ? "Summarize payment status." : prompt);
+        String reply;
         try {
-            String prompt = aiPromptArea.getText().trim();
-            String reply = aiAssistant.ask(activeTenantUnit, prompt);  // 6d. call ask method (in AiAssistant class)
-            JOptionPane.showMessageDialog(frame, reply, "ASK AI - Unit " + activeTenantUnit.getUnitId(), JOptionPane.INFORMATION_MESSAGE);
+            reply = aiHelper.ask(combinedPrompt);  // 6d. call ask method (in AIHelper class)
+        } catch (AIServiceException ex) {
+            reply = "Fallback summary (" + ex.getMessage() + "):\n" + activeTenantUnit.getSummary();
         } catch (Exception ex) {
-            showError(ex.getMessage());
+            reply = "Fallback summary: " + activeTenantUnit.getSummary();
         }
+        aiHelper.logReply(activeTenantUnit.getUnitId(), prompt, reply);
+        JOptionPane.showMessageDialog(frame, reply, "ASK AI - Unit " + activeTenantUnit.getUnitId(), JOptionPane.INFORMATION_MESSAGE);
     }
 
     private JTextField createCenteredField(String initialText) {  // Creates a centered JTextField 

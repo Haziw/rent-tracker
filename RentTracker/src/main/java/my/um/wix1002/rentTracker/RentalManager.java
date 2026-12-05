@@ -1,118 +1,216 @@
 package my.um.wix1002.rentTracker;
 
 /**
- * Manages rental properties and monthly payment records using plain Java arrays.
+ * Manages rental property units and monthly payment operations using plain arrays
+ * and an explicit unit counter without Java collection classes.
  */
 public class RentalManager {
-<<<<<<< Updated upstream
-    
-}
-=======
-    // Medan (Fields)
-    private Property[] properties;
-    private int propertyCount;
-    private PaymentRecord[] payments;
-    private int paymentCount;
+    public static final int DEFAULT_MAX_UNITS = 100;
 
-    // Constructor (Langkah 2) - Initialize semua medan
-    public RentalManager(int maxUnits, int maxPayments) {
-        this.properties = new Property[maxUnits];
-        this.propertyCount = 0;
-        this.payments = new PaymentRecord[maxPayments];
-        this.paymentCount = 0;
-    }
-    
-    // Pastikan kod ni ada dalam RentalManager.java
-    public int getPropertyCount() {
-        return propertyCount;
-}
+    private Property[] units;
+    private int unitCount;
 
-    // Constructor Default
+    /**
+     * Initializes RentalManager with default capacity.
+     */
     public RentalManager() {
-        this(50, 100); // Default saiz
+        this(DEFAULT_MAX_UNITS);
     }
 
-    // --- Langkah 3 & 4: Carian & Tambah Unit ---
-    public Property findPropertyById(String unitId) {
-        for (int i = 0; i < propertyCount; i++) {
-            if (properties[i] != null && properties[i].getUnitId().equalsIgnoreCase(unitId)) {
-                return properties[i];
+    /**
+     * Initializes RentalManager with a specified maximum unit capacity.
+     */
+    public RentalManager(int maxUnits) {
+        int capacity = (maxUnits <= 0) ? DEFAULT_MAX_UNITS : maxUnits;
+        this.units = new Property[capacity];
+        this.unitCount = 0;
+    }
+
+    /**
+     * Returns the underlying plain array of Property units.
+     */
+    public Property[] getUnits() {
+        return units;
+    }
+
+    /**
+     * Returns the number of active units stored in the array.
+     */
+    public int getUnitCount() {
+        return unitCount;
+    }
+
+    /**
+     * Replaces current units with non-null units from a loaded array.
+     */
+    public void setUnits(Property[] loadedUnits) {
+        clearUnits();
+        if (loadedUnits == null) {
+            return;
+        }
+        for (int i = 0; i < loadedUnits.length; i++) {
+            Property unit = loadedUnits[i];
+            if (unit != null && unitCount < units.length) {
+                units[unitCount] = unit;
+                unitCount++;
+            }
+        }
+    }
+
+    /**
+     * Clears all units and resets the unit counter.
+     */
+    public void clearUnits() {
+        for (int i = 0; i < units.length; i++) {
+            units[i] = null;
+        }
+        unitCount = 0;
+    }
+
+    /**
+     * Finds a Property by unit ID using linear array search.
+     */
+    public Property findUnitById(String unitId) {
+        if (unitId == null || unitId.trim().isEmpty()) {
+            return null;
+        }
+        String target = unitId.trim();
+        for (int i = 0; i < unitCount; i++) {
+            if (units[i] != null && units[i].getUnitId().equalsIgnoreCase(target)) {
+                return units[i];
             }
         }
         return null;
     }
 
-    public void addUnit(Property newProperty) throws DuplicateUnitException, StorageFullException {
-        if (propertyCount >= properties.length) {
-            throw new StorageFullException("Storage is full.");
+    /**
+     * Adds a new Property unit after checking capacity and duplicate unit IDs.
+     */
+    public void addUnit(Property unit) throws DuplicateUnitException, StorageFullException {
+        if (unit == null) {
+            throw new IllegalArgumentException("Property unit cannot be null.");
         }
-        if (findPropertyById(newProperty.getUnitId()) != null) {
-            throw new DuplicateUnitException("Unit ID already exists: " + newProperty.getUnitId());
+        if (unitCount >= units.length) {
+            throw new StorageFullException("Maximum unit storage capacity (" + units.length + ") reached.");
         }
-        properties[propertyCount++] = newProperty;
+        if (findUnitById(unit.getUnitId()) != null) {
+            throw new DuplicateUnitException("Unit " + unit.getUnitId() + " already exists.");
+        }
+        units[unitCount] = unit;
+        unitCount++;
     }
 
-    // --- Langkah 5: Padam Unit ---
+    /**
+     * Removes a unit by ID and shifts remaining elements left to keep the array compact.
+     */
     public boolean removeUnit(String unitId) {
-        for (int i = 0; i < propertyCount; i++) {
-            if (properties[i].getUnitId().equalsIgnoreCase(unitId)) {
-                for (int j = i; j < propertyCount - 1; j++) {
-                    properties[j] = properties[j + 1];
-                }
-                properties[--propertyCount] = null;
-                return true;
-            }
+        if (unitId == null || unitId.trim().isEmpty()) {
+            return false;
         }
-        return false;
-    }
+        String target = unitId.trim();
+        int foundIndex = -1;
 
-    // --- Langkah 7: Bayaran (Submit & Verify) ---
-    public void submitPayment(String unitId, int month, double amount, String note, String imgPath) throws InvalidPaymentException {
-        Property unit = findPropertyById(unitId);
-        if (unit == null || month < 1 || month > 12 || amount <= 0 || note == null || note.trim().isEmpty()) {
-            throw new InvalidPaymentException("Invalid payment details provided.");
-        }
-        if (paymentCount >= payments.length) {
-            throw new InvalidPaymentException("Payment storage is full.");
-        }
-
-        String path = (imgPath == null || imgPath.trim().isEmpty()) ? "NONE" : imgPath.trim();
-        payments[paymentCount++] = new PaymentRecord(unitId, String.valueOf(month), amount, "PENDING", path);
-    }
-
-    public void verifyPayment(String unitId, int month) throws InvalidPaymentException {
-        boolean found = false;
-        String m = String.valueOf(month);
-        for (int i = 0; i < paymentCount; i++) {
-            if (payments[i].getUnitId().equalsIgnoreCase(unitId) && payments[i].getMonth().equals(m)) {
-                payments[i].setStatus("VERIFIED");
-                found = true;
+        for (int i = 0; i < unitCount; i++) {
+            if (units[i] != null && units[i].getUnitId().equalsIgnoreCase(target)) {
+                foundIndex = i;
                 break;
             }
         }
-        if (!found) throw new InvalidPaymentException("Payment record not found.");
+
+        if (foundIndex == -1) {
+            return false;
+        }
+
+        for (int i = foundIndex; i < unitCount - 1; i++) {
+            units[i] = units[i + 1];
+        }
+        units[unitCount - 1] = null;
+        unitCount--;
+        return true;
     }
 
-    // --- Langkah 8: Ringkasan ---
-    public double getTotalVerifiedCollection() {
-        double total = 0;
-        for (int i = 0; i < paymentCount; i++) {
-            if ("VERIFIED".equalsIgnoreCase(payments[i].getStatus())) {
-                total += payments[i].getAmount();
+    /**
+     * Authenticates a tenant using unit ID and password.
+     */
+    public Property authenticateTenant(String unitId, String password) throws IllegalArgumentException {
+        Property unit = findUnitById(unitId);
+        if (unit == null) {
+            throw new IllegalArgumentException("Unit not found: " + unitId);
+        }
+        if (!unit.matchesPassword(password)) {
+            throw new IllegalArgumentException("Invalid unit number or password.");
+        }
+        return unit;
+    }
+
+    /**
+     * Finds a payment record for a given billing month (YYYY-MM) within a Property.
+     */
+    public PaymentRecord findPaymentForMonth(Property unit, String billingMonth) {
+        if (unit == null || billingMonth == null || billingMonth.trim().isEmpty()) {
+            return null;
+        }
+        String targetMonth = billingMonth.trim();
+        int count = unit.getPaymentCount();
+        PaymentRecord[] records = unit.getPayments();
+
+        for (int i = 0; i < count; i++) {
+            PaymentRecord rec = records[i];
+            if (rec != null && rec.getBillingMonth().equals(targetMonth)) {
+                return rec;
             }
         }
-        return total;
+        return null;
     }
 
-    public String buildStatusReport() {
-        String report = "Status Report:\n";
-        for (int i = 0; i < propertyCount; i++) {
-            report += "Unit: " + properties[i].getUnitId() + "\n";
-            // Tambah logik status di sini
+    /**
+     * Submits a new PENDING payment record for a unit and billing month.
+     */
+    public void submitPayment(String unitId, String billingMonth, double amount, String receiptPath)
+            throws InvalidPaymentException, StorageFullException {
+        Property unit = findUnitById(unitId);
+        if (unit == null) {
+            throw new InvalidPaymentException("Unit not found: " + unitId);
         }
-        return report;
+        if (billingMonth == null || !billingMonth.trim().matches("\\d{4}-\\d{2}")) {
+            throw new InvalidPaymentException("Billing month must follow YYYY-MM format.");
+        }
+        if (amount <= 0) {
+            throw new InvalidPaymentException("Payment amount must be greater than RM 0.00.");
+        }
+
+        String normalizedMonth = billingMonth.trim();
+        PaymentRecord existing = findPaymentForMonth(unit, normalizedMonth);
+        if (existing != null) {
+            throw new InvalidPaymentException("A payment record for " + normalizedMonth + " already exists for Unit " + unit.getUnitId() + ".");
+        }
+
+        PaymentRecord record = new PaymentRecord(
+                normalizedMonth,
+                amount,
+                "Submitted via Rent Tracker",
+                PaymentRecord.STATUS_PENDING,
+                receiptPath
+        );
+
+        boolean added = unit.addPayment(record);
+        if (!added) {
+            throw new StorageFullException("Payment record limit reached for Unit " + unit.getUnitId() + ".");
+        }
+    }
+
+    /**
+     * Marks a unit's payment for the specified billing month as VERIFIED.
+     */
+    public void verifyPayment(String unitId, String billingMonth) throws InvalidPaymentException {
+        Property unit = findUnitById(unitId);
+        if (unit == null) {
+            throw new InvalidPaymentException("Unit not found: " + unitId);
+        }
+        PaymentRecord record = findPaymentForMonth(unit, billingMonth);
+        if (record == null) {
+            throw new InvalidPaymentException("No payment record found for " + billingMonth + " in Unit " + unit.getUnitId() + ".");
+        }
+        record.markVerified();
     }
 }
-
-
->>>>>>> Stashed changes
