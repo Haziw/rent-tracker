@@ -1,0 +1,3 @@
+[2026-12-05T16:14:08.481692600] Unit=A-1 | Prompt=test | Reply=Fallback summary (API key not found in config.txt.): | Unit A-1 [House] | Tenant: Adam | Rent: RM 900.00 | Status: VERIFIED | Type: Landed Residence
+[2026-12-05T16:14:19.315418100] Unit=A-1 | Prompt=test | Reply=Fallback summary (API key not found in config.txt.): | Unit A-1 [House] | Tenant: Adam | Rent: RM 900.00 | Status: VERIFIED | Type: Landed Residence
+[2026-12-05T16:18:13.203069900] Unit=A-1 | Prompt=test | Reply=Fallback summary (API key not found in config.txt.): | Unit A-1 [House] | Tenant: Adam | Rent: RM 900.00 | Status: VERIFIED | Type: Landed Residence

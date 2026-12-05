@@ -86,20 +86,19 @@ public class RentalManager {
     /**
      * Adds a new Property unit after checking capacity and duplicate unit IDs.
      */
-    public void addUnit(Property unit) throws DuplicateUnitException, StorageFullException {
-        if (unit == null) {
-            throw new IllegalArgumentException("Property unit cannot be null.");
-        }
-        if (unitCount >= units.length) {
-            throw new StorageFullException("Maximum unit storage capacity (" + units.length + ") reached.");
-        }
-        if (findUnitById(unit.getUnitId()) != null) {
-            throw new DuplicateUnitException("Unit " + unit.getUnitId() + " already exists.");
-        }
-        units[unitCount] = unit;
-        unitCount++;
+   public void addUnit(Property unit) throws DuplicateUnitException, StorageFullException {
+    if (unit == null) {
+        throw new IllegalArgumentException("Property unit cannot be null.");
     }
-
+    if (unitCount >= units.length) {
+        throw new StorageFullException("rental units", units.length);
+    }
+    if (findUnitById(unit.getUnitId()) != null) {
+        throw new DuplicateUnitException(unit.getUnitId());
+    }
+    units[unitCount] = unit;
+    unitCount++;
+}
     /**
      * Removes a unit by ID and shifts remaining elements left to keep the array compact.
      */
@@ -195,7 +194,7 @@ public class RentalManager {
 
         boolean added = unit.addPayment(record);
         if (!added) {
-            throw new StorageFullException("Payment record limit reached for Unit " + unit.getUnitId() + ".");
+            throw new StorageFullException("payment records for Unit " + unit.getUnitId(), unit.getPayments().length);
         }
     }
 
