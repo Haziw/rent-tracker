@@ -31,7 +31,7 @@ public class Property {
     public String getPropertyType() {
         return "Property";
     }
-    
+
     public String getUnitId() {
         return unitId;
     }
@@ -116,34 +116,5 @@ public class Property {
     public String getSummary() {
         return "Unit " + unitId + " - " + getPropertyType() + " | Tenant: " + (tenantName.isEmpty() ? "-" : tenantName) +
                " | Rent: RM " + String.format("%.2f", monthlyRent) + " | Status: " + getLatestPaymentStatus();
-    public abstract String getUnitSummary();
-    
-    private PaymentRecord[] payments; // Plain array untuk rekod bayaran
-    private int paymentCount;
-
-    public Property(String unitId, String password) {
-        this.unitId = unitId;
-        this.password = password;
-        this.payments = new PaymentRecord[12]; // Contoh: 12 bulan
-        this.paymentCount = 0;
-    }
-
-    // Method untuk tambah rekod bayaran
-    public void addPayment(PaymentRecord record) {
-        if (paymentCount < payments.length) {
-            payments[paymentCount] = record;
-            paymentCount++;
-        }
-    }
-
-    // Method untuk kira jumlah bayaran yang dah VERIFIED
-    public double calculateTotalPaid() {
-        double total = 0;
-        for (int i = 0; i < paymentCount; i++) {
-            if (payments[i].getStatus().equals("VERIFIED")) {
-                total += payments[i].getAmount();
-            }
-        }
-        return total;
     }
 }
