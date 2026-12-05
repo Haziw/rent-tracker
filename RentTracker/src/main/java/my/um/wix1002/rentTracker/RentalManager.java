@@ -1,5 +1,9 @@
 package my.um.wix1002.rentTracker;
 
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+
 public class RentalManager {
     public static final int MAX_UNITS = 100;
 
@@ -82,6 +86,39 @@ public class RentalManager {
             }
         }
         return null;
+    }
+
+    public String[] findUnpaidMonths(Property unit) {
+        if (unit == null) {
+            return new String[0];
+        }
+        YearMonth current = YearMonth.now();
+        YearMonth start = current;
+        for (int i = 0; i < unit.getPaymentCount(); i++) {
+            try {
+                YearMonth month = YearMonth.parse(unit.getPaymentAt(i).getBillingMonth());
+                if (month.isBefore(start)) {
+                    start = month;
+                }
+            } catch (DateTimeParseException ex) {
+                continue;
+            }
+        }
+        int span = (int) ChronoUnit.MONTHS.between(start, current) + 1;
+        String[] found = new String[span];
+        int count = 0;
+        for (int i = 0; i < span; i++) {
+            String month = start.plusMonths(i).toString();
+            if (findPayment(unit, month) == null) {
+                found[count] = month;
+                count++;
+            }
+        }
+        String[] unpaid = new String[count];
+        for (int i = 0; i < count; i++) {
+            unpaid[i] = found[i];
+        }
+        return unpaid;
     }
 
     public void submitPayment(String unitId, String billingMonth, double amount, String receiptPath) throws InvalidPaymentException, StorageFullException {

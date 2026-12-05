@@ -34,6 +34,14 @@ final class UiComponents {
     static final Color DANGER_HOVER = new Color(255, 218, 213);
     static final Color DANGER_FG = new Color(164, 63, 62);
 
+    static final Color ALERT_BG = new Color(255, 247, 230);
+    static final Color ALERT_LINE = new Color(240, 214, 160);
+    static final Color ALERT_CHIP_BG = new Color(255, 232, 186);
+    static final Color ALERT_FG = new Color(144, 97, 21);
+    static final Color OK_BG = new Color(236, 247, 241);
+    static final Color OK_LINE = new Color(188, 224, 203);
+    static final Color OK_FG = new Color(23, 105, 68);
+
     static final Dimension ROW_CHIP_SIZE = new Dimension(132, 36);
     static final Dimension INPUT_BOX_SIZE = new Dimension(270, 44);
     private static final int CIRCLE_SIZE = 44;
@@ -96,31 +104,39 @@ final class UiComponents {
 
     static JLabel createStatusBadge(String status) {
         String normalized = status == null ? PaymentRecord.STATUS_UNPAID : status.toUpperCase();
-        RoundedBadgeLabel badge = new RoundedBadgeLabel(normalized, 16);
-        badge.setHorizontalAlignment(SwingConstants.CENTER);
-        badge.setFont(sans(Font.BOLD, 12));
+        JLabel badge;
+        if (PaymentRecord.STATUS_VERIFIED.equals(normalized)) {
+            badge = createChip(normalized, new Color(223, 242, 232), OK_FG, 16);
+        } else if (PaymentRecord.STATUS_PENDING.equals(normalized)) {
+            badge = createChip(normalized, new Color(255, 240, 207), ALERT_FG, 16);
+        } else {
+            badge = createChip(normalized, DANGER_BG, DANGER_FG, 16);
+        }
         badge.setBorder(new EmptyBorder(4, 10, 4, 10));
         fixSize(badge, ROW_CHIP_SIZE);
-
-        if (PaymentRecord.STATUS_VERIFIED.equals(normalized)) {
-            badge.setBackground(new Color(223, 242, 232));
-            badge.setForeground(new Color(23, 105, 68));
-        } else if (PaymentRecord.STATUS_PENDING.equals(normalized)) {
-            badge.setBackground(new Color(255, 240, 207));
-            badge.setForeground(new Color(144, 97, 21));
-        } else {
-            badge.setBackground(DANGER_BG);
-            badge.setForeground(DANGER_FG);
-        }
         return badge;
     }
 
+    static JLabel createChip(String text, Color background, Color foreground, int arc) {
+        RoundedBadgeLabel chip = new RoundedBadgeLabel(text, arc);
+        chip.setHorizontalAlignment(SwingConstants.CENTER);
+        chip.setFont(sans(Font.BOLD, 12));
+        chip.setBorder(new EmptyBorder(4, 12, 4, 12));
+        chip.setBackground(background);
+        chip.setForeground(foreground);
+        return chip;
+    }
+
+    static JPanel createTintedCard(Color fill, Color line, int arc) {
+        return new RoundedPanel(fill, line, arc);
+    }
+
     static JPanel createCard(int arc) {
-        return new RoundedPanel(CARD_BG, arc);
+        return new RoundedPanel(CARD_BG, LINE_COLOR, arc);
     }
 
     static JPanel createFieldBox(int arc) {
-        return new RoundedPanel(FIELD_BG, arc);
+        return new RoundedPanel(FIELD_BG, LINE_COLOR, arc);
     }
 
     private static void enableAntialiasing(Graphics2D g2) {
@@ -129,10 +145,12 @@ final class UiComponents {
 
     private static class RoundedPanel extends JPanel {
         private final Color fill;
+        private final Color line;
         private final int arc;
 
-        RoundedPanel(Color fill, int arc) {
+        RoundedPanel(Color fill, Color line, int arc) {
             this.fill = fill;
+            this.line = line;
             this.arc = arc;
             setOpaque(false);
         }
@@ -143,7 +161,7 @@ final class UiComponents {
             enableAntialiasing(g2);
             g2.setColor(fill);
             g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
-            g2.setColor(LINE_COLOR);
+            g2.setColor(line);
             g2.setStroke(new BasicStroke(1f));
             g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
             g2.dispose();

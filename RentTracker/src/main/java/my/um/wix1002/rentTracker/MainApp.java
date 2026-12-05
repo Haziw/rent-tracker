@@ -45,6 +45,7 @@ public class MainApp {
     private static final String CARD_TENANT = "TENANT";
     private static final String CARD_ASK_AI = "ASK_AI";
     private static final String NO_FILE_TEXT = "No file selected";
+    private static final int MAX_REMINDER_CHIPS = 6;
     private static final String AI_HINT_TEXT = "Ask a question about the selected unit below.";
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM");
 
@@ -67,6 +68,7 @@ public class MainApp {
     private final JLabel tenantUnitLabel = new JLabel("Unit -");
     private final JLabel tenantInfoLabel = new JLabel();
     private final JPanel tenantHistoryPanel = new JPanel();
+    private final JPanel tenantReminderPanel = new JPanel(new BorderLayout());
     private final JTextField tenantMonthField = createCenteredField();
     private final JTextField tenantAmountField = createCenteredField();
     private final JLabel receiptLabel = new JLabel(NO_FILE_TEXT);
@@ -158,34 +160,88 @@ public class MainApp {
         cards.setBackground(UiComponents.PAGE_BG);
         cards.setPreferredSize(new Dimension(930, 255));
         cards.setMaximumSize(new Dimension(980, 275));
-        cards.add(createRoleCard("Landlord", "Manage units, check monthly status, and verify receipts.", "Landlord ->", e -> showScreen(CARD_LANDLORD)));
-        cards.add(createRoleCard("Tenant", "Sign in with unit number and password to submit rent.", "Tenant ->", e -> promptTenantLogin()));
-        cards.add(createRoleCard("ASK AI", "Select a unit and check its payment status or details.", "ASK AI ->", e -> showScreen(CARD_ASK_AI)));
+        cards.add(createRoleCard("LANDLORD", "Manage units, check monthly status, and verify receipts.", "Landlord ->", e -> showScreen(CARD_LANDLORD)));
+        cards.add(createRoleCard("TENANT", "Sign in with unit number and password to submit rent.", "Tenant ->", e -> promptTenantLogin()));
+        cards.add(createRoleCard("ASK AI", "Select a unit and check its payment status or details.", "Ask AI ->", e -> showScreen(CARD_ASK_AI)));
 
         JPanel stage = new JPanel();
         stage.setLayout(new BoxLayout(stage, BoxLayout.Y_AXIS));
         stage.setBackground(UiComponents.PAGE_BG);
         stage.add(Box.createVerticalStrut(46));
         stage.add(wrapCentered(cards));
+        stage.add(Box.createVerticalStrut(40));
+        stage.add(buildHowItWorks());
         stage.add(Box.createVerticalGlue());
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(UiComponents.PAGE_BG);
         root.setBorder(new EmptyBorder(36, 48, 36, 48));
         root.add(hero, BorderLayout.NORTH);
-        root.add(stage, BorderLayout.CENTER);
+        root.add(createScroll(stage), BorderLayout.CENTER);
         return root;
     }
 
+    private JPanel buildHowItWorks() {
+        String[] roles = {"LANDLORD", "TENANT", "LANDLORD"};
+        String[] titles = {"Add your units", "Submit the rent", "Verify the payment"};
+        String[] details = {
+            "Create a house, shop, or office unit and give the tenant a password.",
+            "Sign in with the unit number, pick the month, and attach the receipt.",
+            "Check the receipt, mark it verified, and track every month at a glance."
+        };
+
+        JPanel steps = new JPanel(new GridLayout(1, 3, 20, 20));
+        steps.setOpaque(false);
+        steps.setPreferredSize(new Dimension(930, 170));
+        steps.setMaximumSize(new Dimension(980, 190));
+        for (int i = 0; i < titles.length; i++) {
+            steps.add(createStepCard(i + 1, roles[i], titles[i], details[i]));
+        }
+
+        JPanel section = new JPanel();
+        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
+        section.setOpaque(false);
+        section.add(UiComponents.createLabel("HOW IT WORKS", UiComponents.sans(Font.BOLD, 14), UiComponents.INK_MUTED, true));
+        section.add(Box.createVerticalStrut(4));
+        section.add(UiComponents.createLabel("Three simple steps from a new unit to a verified payment.", UiComponents.sans(Font.PLAIN, 15), UiComponents.INK_MUTED, true));
+        section.add(Box.createVerticalStrut(16));
+        section.add(wrapCentered(steps));
+        return section;
+    }
+
+    private JPanel createStepCard(int number, String role, String title, String detail) {
+        JLabel numberBadge = UiComponents.createChip(String.valueOf(number), UiComponents.PRIMARY_BTN_BG, Color.WHITE, 32);
+        numberBadge.setFont(UiComponents.sans(Font.BOLD, 14));
+        numberBadge.setBorder(new EmptyBorder(0, 0, 0, 0));
+        UiComponents.fixSize(numberBadge, new Dimension(32, 32));
+
+        boolean tenantStep = "TENANT".equals(role);
+        JLabel roleTag = UiComponents.createChip(role, tenantStep ? new Color(223, 242, 232) : UiComponents.SECONDARY_BTN_BG,
+                tenantStep ? UiComponents.OK_FG : UiComponents.INK_PRIMARY, 14);
+        JPanel tagHolder = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 4));
+        tagHolder.setOpaque(false);
+        tagHolder.add(roleTag);
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        top.add(numberBadge, BorderLayout.WEST);
+        top.add(tagHolder, BorderLayout.EAST);
+
+        JPanel text = new JPanel(new BorderLayout(0, 4));
+        text.setOpaque(false);
+        text.add(UiComponents.createLabel(title, UiComponents.sans(Font.BOLD, 17), UiComponents.INK_PRIMARY, false), BorderLayout.NORTH);
+        text.add(createWrappedText(detail), BorderLayout.CENTER);
+
+        JPanel card = UiComponents.createFieldBox(16);
+        card.setLayout(new BorderLayout(0, 12));
+        card.setBorder(new EmptyBorder(18, 20, 18, 20));
+        card.add(top, BorderLayout.NORTH);
+        card.add(text, BorderLayout.CENTER);
+        return card;
+    }
+
     private JPanel createRoleCard(String heading, String description, String buttonText, ActionListener action) {
-        JTextArea body = new JTextArea(description);
-        body.setEditable(false);
-        body.setFocusable(false);
-        body.setLineWrap(true);
-        body.setWrapStyleWord(true);
-        body.setBackground(UiComponents.CARD_BG);
-        body.setForeground(UiComponents.INK_MUTED);
-        body.setFont(UiComponents.sans(Font.PLAIN, 15));
+        JTextArea body = createWrappedText(description);
         body.setBorder(new EmptyBorder(6, 6, 6, 6));
 
         JButton button = UiComponents.createPrimaryButton(buttonText);
@@ -455,8 +511,13 @@ public class MainApp {
 
         JPanel columns = new JPanel(new GridLayout(1, 2, 24, 24));
         columns.setBackground(UiComponents.PAGE_BG);
+        tenantReminderPanel.setOpaque(false);
+        JPanel rightColumn = new JPanel(new BorderLayout(0, 16));
+        rightColumn.setOpaque(false);
+        rightColumn.add(tenantReminderPanel, BorderLayout.NORTH);
+        rightColumn.add(buildHistoryCard(), BorderLayout.CENTER);
         columns.add(buildSubmitPaymentCard());
-        columns.add(buildHistoryCard());
+        columns.add(rightColumn);
 
         JPanel root = new JPanel(new BorderLayout(0, 18));
         root.setBackground(UiComponents.PAGE_BG);
@@ -524,7 +585,74 @@ public class MainApp {
         return card;
     }
 
+    private void refreshReminder() {
+        tenantReminderPanel.removeAll();
+        if (tenantUnit != null) {
+            tenantReminderPanel.add(buildReminderCard(manager.findUnpaidMonths(tenantUnit)), BorderLayout.CENTER);
+        }
+        tenantReminderPanel.revalidate();
+        tenantReminderPanel.repaint();
+    }
+
+    private JPanel buildReminderCard(String[] unpaidMonths) {
+        boolean allPaid = unpaidMonths.length == 0;
+        Color fill = allPaid ? UiComponents.OK_BG : UiComponents.ALERT_BG;
+        Color line = allPaid ? UiComponents.OK_LINE : UiComponents.ALERT_LINE;
+        Color accent = allPaid ? UiComponents.OK_FG : UiComponents.ALERT_FG;
+
+        JLabel icon = UiComponents.createChip(allPaid ? "OK" : "!", Color.WHITE, accent, 36);
+        icon.setFont(UiComponents.sans(Font.BOLD, 14));
+        icon.setBorder(new EmptyBorder(0, 0, 0, 0));
+        UiComponents.fixSize(icon, new Dimension(36, 36));
+        JPanel iconHolder = new JPanel(new BorderLayout());
+        iconHolder.setOpaque(false);
+        iconHolder.add(icon, BorderLayout.NORTH);
+
+        String title = allPaid ? "All paid up" : "Payment reminder";
+        String subtitle;
+        if (allPaid) {
+            subtitle = "Nothing outstanding. Thank you!";
+        } else {
+            subtitle = String.format("%d %s unpaid  |  RM %,.2f outstanding", unpaidMonths.length,
+                    unpaidMonths.length == 1 ? "month" : "months", unpaidMonths.length * tenantUnit.getMonthlyRent());
+        }
+
+        JPanel text = new JPanel();
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+        text.setOpaque(false);
+        text.add(UiComponents.createLabel(title, UiComponents.sans(Font.BOLD, 17), accent, false));
+        JLabel subtitleLabel = UiComponents.createLabel(subtitle, UiComponents.sans(Font.PLAIN, 14), accent, false);
+        subtitleLabel.setBorder(new EmptyBorder(2, 0, 0, 0));
+        text.add(subtitleLabel);
+
+        if (!allPaid) {
+            JPanel chips = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+            chips.setOpaque(false);
+            chips.setBorder(new EmptyBorder(10, 0, 0, 0));
+            chips.setAlignmentX(Component.LEFT_ALIGNMENT);
+            int shown = Math.min(unpaidMonths.length, MAX_REMINDER_CHIPS);
+            for (int i = 0; i < shown; i++) {
+                chips.add(UiComponents.createChip(unpaidMonths[i], UiComponents.ALERT_CHIP_BG, accent, 14));
+            }
+            if (unpaidMonths.length > shown) {
+                chips.add(UiComponents.createChip("+" + (unpaidMonths.length - shown) + " more", Color.WHITE, accent, 14));
+            }
+            text.add(chips);
+            JLabel hint = UiComponents.createLabel("Submit a payment on the left to clear it.", UiComponents.sans(Font.PLAIN, 13), UiComponents.INK_MUTED, false);
+            hint.setBorder(new EmptyBorder(8, 0, 0, 0));
+            text.add(hint);
+        }
+
+        JPanel card = UiComponents.createTintedCard(fill, line, 18);
+        card.setLayout(new BorderLayout(14, 0));
+        card.setBorder(new EmptyBorder(16, 20, 16, 20));
+        card.add(iconHolder, BorderLayout.WEST);
+        card.add(text, BorderLayout.CENTER);
+        return card;
+    }
+
     private void refreshTenantView() {
+        refreshReminder();
         tenantHistoryPanel.removeAll();
         if (tenantUnit == null) {
             tenantUnitLabel.setText("Unit -");
@@ -780,6 +908,18 @@ public class MainApp {
             form.add(fields[i], gbc);
         }
         return form;
+    }
+
+    private static JTextArea createWrappedText(String text) {
+        JTextArea area = new JTextArea(text);
+        area.setEditable(false);
+        area.setFocusable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setOpaque(false);
+        area.setForeground(UiComponents.INK_MUTED);
+        area.setFont(UiComponents.sans(Font.PLAIN, 15));
+        return area;
     }
 
     private static JTextField createCenteredField() {

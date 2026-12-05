@@ -1,5 +1,5 @@
-UNIT|House|1|123|900.0|Haziq
-PAYMENT|2026-12|900.0|VERIFIED|receipts/unit_1_1796475674164_134356431712208125.jpg|Submitted via Rent Tracker
-UNIT|Shop|2|123|1200.0|Abu
-PAYMENT|2026-12|1200.0|PENDING||Submitted via Rent Tracker
-UNIT|Office|3|123|300.0|Adam
+UNIT|House|A-1|123|1000.0|Password123
+PAYMENT|2026-12|1000.0|VERIFIED|receipts/unit_A-1_1796481341807_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|Shop|A-2|123|1200.0|Ali
+PAYMENT|2026-12|1000.0|PENDING|receipts/unit_A-2_1796481388852_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|House|B-1|123|900.0|Adam
