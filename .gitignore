@@ -34,4 +34,5 @@ RentTracker\config.txt
 
 target/
 RentTracker/config.txt
-RentTracker/rent_tracker_data.txt
+RentTracker/rent_data.txt
+RentTracker/receipts
