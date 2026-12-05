@@ -62,7 +62,6 @@ public class Property {
         this.monthlyRent = monthlyRent;
     }
 
-<<<<<<< Updated upstream
     public String getTenantName() {
         return tenantName;
     }
@@ -117,7 +116,6 @@ public class Property {
     public String getSummary() {
         return "Unit " + unitId + " - " + getPropertyType() + " | Tenant: " + (tenantName.isEmpty() ? "-" : tenantName) +
                " | Rent: RM " + String.format("%.2f", monthlyRent) + " | Status: " + getLatestPaymentStatus();
-=======
     public abstract String getUnitSummary();
     
     private PaymentRecord[] payments; // Plain array untuk rekod bayaran
@@ -147,6 +145,5 @@ public class Property {
             }
         }
         return total;
->>>>>>> Stashed changes
     }
 }
