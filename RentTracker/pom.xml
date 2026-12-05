@@ -19,7 +19,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>${exec.mainClass}</mainClass>
+                    <exec.mainClass>my.um.wix1002.rentTracker.MainApp</exec.mainClass>
                 </configuration>
             </plugin>
         </plugins>
