@@ -1,0 +1,5 @@
+UNIT|House|A-1|1234|800.0|Hadif
+PAYMENT|2026-12|800.0|VERIFIED|receipts/unit_A-1_1796565874088_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|House|A-2|Zafri|900.0|Zafri
+PAYMENT|2026-12|900.0|PENDING|receipts/unit_A-2_1796565935867_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|Shop|B-1|1234|1200.0|fahmi
