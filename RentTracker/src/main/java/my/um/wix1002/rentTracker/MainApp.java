@@ -352,7 +352,7 @@ public class MainApp {
         String paidInfo = record == null ? "Unpaid for " + month : String.format("Paid RM %.2f", record.getAmount());
 
         JLabel detailLabel = UiComponents.createLabel(String.format("Tenant: %s  |  Rent: RM %.2f  |  %s", unit.getTenantName(), unit.getMonthlyRent(), paidInfo),
-                UiComponents.sans(Font.PLAIN, 14), UiComponents.INK_MUTED, false);
+                                                      UiComponents.sans(Font.PLAIN, 14), UiComponents.INK_MUTED, false);
         detailLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
         JPanel info = new JPanel();
@@ -426,7 +426,7 @@ public class MainApp {
         JTextField tenantField = new JTextField(16);
         JTextField rentField = new JTextField(16);
         JPanel form = buildForm(new String[]{"Property type:", "Unit number:", "Password:", "Tenant name:", "Monthly rent (RM):"},
-                new Component[]{typeBox, unitField, passwordField, tenantField, rentField});
+                                new Component[]{typeBox, unitField, passwordField, tenantField, rentField});
 
         if (JOptionPane.showConfirmDialog(frame, form, "New Rental Unit", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
