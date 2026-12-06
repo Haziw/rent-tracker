@@ -1,4 +1,4 @@
-package my.um.wix1002.rentTracker; //real
+package my.um.wix1002.rentTracker;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -352,7 +352,7 @@ public class MainApp {
         String paidInfo = record == null ? "Unpaid for " + month : String.format("Paid RM %.2f", record.getAmount());
 
         JLabel detailLabel = UiComponents.createLabel(String.format("Tenant: %s  |  Rent: RM %.2f  |  %s", unit.getTenantName(), unit.getMonthlyRent(), paidInfo),
-                                                      UiComponents.sans(Font.PLAIN, 14), UiComponents.INK_MUTED, false);
+                UiComponents.sans(Font.PLAIN, 14), UiComponents.INK_MUTED, false);
         detailLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
 
         JPanel info = new JPanel();
@@ -426,7 +426,7 @@ public class MainApp {
         JTextField tenantField = new JTextField(16);
         JTextField rentField = new JTextField(16);
         JPanel form = buildForm(new String[]{"Property type:", "Unit number:", "Password:", "Tenant name:", "Monthly rent (RM):"},
-                                new Component[]{typeBox, unitField, passwordField, tenantField, rentField});
+                new Component[]{typeBox, unitField, passwordField, tenantField, rentField});
 
         if (JOptionPane.showConfirmDialog(frame, form, "New Rental Unit", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
@@ -588,34 +588,63 @@ public class MainApp {
     private void refreshReminder() {
         tenantReminderPanel.removeAll();
         if (tenantUnit != null) {
-            tenantReminderPanel.add(buildReminderCard(manager.findUnpaidMonths(tenantUnit)), BorderLayout.CENTER);
+            tenantReminderPanel.add(buildReminderCard(manager.findUnpaidMonths(tenantUnit), manager.findPendingMonths(tenantUnit)), BorderLayout.CENTER);
         }
         tenantReminderPanel.revalidate();
         tenantReminderPanel.repaint();
     }
 
-    private JPanel buildReminderCard(String[] unpaidMonths) {
-        boolean allPaid = unpaidMonths.length == 0;
-        Color fill = allPaid ? UiComponents.OK_BG : UiComponents.ALERT_BG;
-        Color line = allPaid ? UiComponents.OK_LINE : UiComponents.ALERT_LINE;
-        Color accent = allPaid ? UiComponents.OK_FG : UiComponents.ALERT_FG;
+    private JPanel buildReminderCard(String[] unpaid, String[] pending) {
+        Color fill;
+        Color line;
+        Color accent;
+        Color chipBackground;
+        String iconText;
+        String title;
+        String subtitle;
+        String hint;
+        String[] chipMonths;
 
-        JLabel icon = UiComponents.createChip(allPaid ? "OK" : "!", Color.WHITE, accent, 36);
+        if (unpaid.length > 0) {
+            fill = UiComponents.ALERT_BG;
+            line = UiComponents.ALERT_LINE;
+            accent = UiComponents.ALERT_FG;
+            chipBackground = UiComponents.ALERT_CHIP_BG;
+            iconText = "!";
+            title = "Payment reminder";
+            subtitle = String.format("%d %s unpaid  |  RM %,.2f outstanding", unpaid.length, unpaid.length == 1 ? "month" : "months", unpaid.length * tenantUnit.getMonthlyRent());
+            hint = pending.length > 0 ? "Waiting for approval: " + String.join(", ", pending) : "Submit a payment on the left to clear it.";
+            chipMonths = unpaid;
+        } else if (pending.length > 0) {
+            fill = UiComponents.WAIT_BG;
+            line = UiComponents.WAIT_LINE;
+            accent = UiComponents.WAIT_FG;
+            chipBackground = UiComponents.WAIT_CHIP_BG;
+            iconText = "...";
+            title = "Waiting for approval";
+            subtitle = pending.length == 1 ? "Your payment was submitted. The landlord will verify it soon."
+                    : pending.length + " payments were submitted. The landlord will verify them soon.";
+            hint = "It will show as VERIFIED in your history once approved.";
+            chipMonths = pending;
+        } else {
+            fill = UiComponents.OK_BG;
+            line = UiComponents.OK_LINE;
+            accent = UiComponents.OK_FG;
+            chipBackground = Color.WHITE;
+            iconText = "OK";
+            title = "All paid up";
+            subtitle = "Nothing outstanding. Thank you!";
+            hint = "";
+            chipMonths = new String[0];
+        }
+
+        JLabel icon = UiComponents.createChip(iconText, Color.WHITE, accent, 36);
         icon.setFont(UiComponents.sans(Font.BOLD, 14));
         icon.setBorder(new EmptyBorder(0, 0, 0, 0));
         UiComponents.fixSize(icon, new Dimension(36, 36));
         JPanel iconHolder = new JPanel(new BorderLayout());
         iconHolder.setOpaque(false);
         iconHolder.add(icon, BorderLayout.NORTH);
-
-        String title = allPaid ? "All paid up" : "Payment reminder";
-        String subtitle;
-        if (allPaid) {
-            subtitle = "Nothing outstanding. Thank you!";
-        } else {
-            subtitle = String.format("%d %s unpaid  |  RM %,.2f outstanding", unpaidMonths.length,
-                    unpaidMonths.length == 1 ? "month" : "months", unpaidMonths.length * tenantUnit.getMonthlyRent());
-        }
 
         JPanel text = new JPanel();
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
@@ -625,22 +654,24 @@ public class MainApp {
         subtitleLabel.setBorder(new EmptyBorder(2, 0, 0, 0));
         text.add(subtitleLabel);
 
-        if (!allPaid) {
+        if (chipMonths.length > 0) {
             JPanel chips = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
             chips.setOpaque(false);
             chips.setBorder(new EmptyBorder(10, 0, 0, 0));
             chips.setAlignmentX(Component.LEFT_ALIGNMENT);
-            int shown = Math.min(unpaidMonths.length, MAX_REMINDER_CHIPS);
+            int shown = Math.min(chipMonths.length, MAX_REMINDER_CHIPS);
             for (int i = 0; i < shown; i++) {
-                chips.add(UiComponents.createChip(unpaidMonths[i], UiComponents.ALERT_CHIP_BG, accent, 14));
+                chips.add(UiComponents.createChip(chipMonths[i], chipBackground, accent, 14));
             }
-            if (unpaidMonths.length > shown) {
-                chips.add(UiComponents.createChip("+" + (unpaidMonths.length - shown) + " more", Color.WHITE, accent, 14));
+            if (chipMonths.length > shown) {
+                chips.add(UiComponents.createChip("+" + (chipMonths.length - shown) + " more", Color.WHITE, accent, 14));
             }
             text.add(chips);
-            JLabel hint = UiComponents.createLabel("Submit a payment on the left to clear it.", UiComponents.sans(Font.PLAIN, 13), UiComponents.INK_MUTED, false);
-            hint.setBorder(new EmptyBorder(8, 0, 0, 0));
-            text.add(hint);
+        }
+        if (!hint.isEmpty()) {
+            JLabel hintLabel = UiComponents.createLabel(hint, UiComponents.sans(Font.PLAIN, 13), UiComponents.INK_MUTED, false);
+            hintLabel.setBorder(new EmptyBorder(8, 0, 0, 0));
+            text.add(hintLabel);
         }
 
         JPanel card = UiComponents.createTintedCard(fill, line, 18);

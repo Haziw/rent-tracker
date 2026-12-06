@@ -9,8 +9,11 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
 public class FileStorage {
-    private final File dataFile = AppPaths.file(AppPaths.DATA_NAME);
-    private final File receiptsDir = AppPaths.file(AppPaths.RECEIPTS_NAME);
+    private static final String DATA_FILE = "rent_data.txt";
+    private static final String RECEIPTS_DIR = "receipts";
+
+    private final File dataFile = new File(DATA_FILE);
+    private final File receiptsDir = new File(RECEIPTS_DIR);
 
     public FileStorage() {
         receiptsDir.mkdirs();
@@ -58,11 +61,11 @@ public class FileStorage {
         receiptsDir.mkdirs();
         String name = ("unit_" + unitId + "_" + System.currentTimeMillis() + "_" + source.getName()).replaceAll("[^A-Za-z0-9._-]", "_");
         Files.copy(source.toPath(), new File(receiptsDir, name).toPath(), StandardCopyOption.REPLACE_EXISTING);
-        return AppPaths.RECEIPTS_NAME + "/" + name;
+        return RECEIPTS_DIR + "/" + name;
     }
 
     public File findReceipt(String receiptPath) {
-        return AppPaths.resolve(receiptPath);
+        return new File(receiptPath);
     }
 
     private Property readUnit(RentalManager manager, String[] parts) {

@@ -114,11 +114,31 @@ public class RentalManager {
                 count++;
             }
         }
-        String[] unpaid = new String[count];
-        for (int i = 0; i < count; i++) {
-            unpaid[i] = found[i];
+        return trim(found, count);
+    }
+
+    public String[] findPendingMonths(Property unit) {
+        if (unit == null) {
+            return new String[0];
         }
-        return unpaid;
+        String[] found = new String[unit.getPaymentCount()];
+        int count = 0;
+        for (int i = 0; i < unit.getPaymentCount(); i++) {
+            PaymentRecord record = unit.getPaymentAt(i);
+            if (PaymentRecord.STATUS_PENDING.equals(record.getStatus())) {
+                found[count] = record.getBillingMonth();
+                count++;
+            }
+        }
+        return trim(found, count);
+    }
+
+    private String[] trim(String[] items, int count) {
+        String[] result = new String[count];
+        for (int i = 0; i < count; i++) {
+            result[i] = items[i];
+        }
+        return result;
     }
 
     public void submitPayment(String unitId, String billingMonth, double amount, String receiptPath) throws InvalidPaymentException, StorageFullException {

@@ -1,4 +1,2 @@
 # Rent Tracker AI settings (keep this file private)
 API_KEY=sk-f6d5933ac61f849abbd2c551b191798330393d2dd470301f
-MODEL=ilmu-glm-5.3
-ENDPOINT=https://api.ilmu.ai/v1/chat/completions

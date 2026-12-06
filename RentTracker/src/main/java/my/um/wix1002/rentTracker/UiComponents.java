@@ -41,6 +41,10 @@ final class UiComponents {
     static final Color OK_BG = new Color(236, 247, 241);
     static final Color OK_LINE = new Color(188, 224, 203);
     static final Color OK_FG = new Color(23, 105, 68);
+    static final Color WAIT_BG = new Color(234, 243, 249);
+    static final Color WAIT_LINE = new Color(190, 212, 226);
+    static final Color WAIT_CHIP_BG = new Color(212, 230, 241);
+    static final Color WAIT_FG = new Color(33, 67, 85);
 
     static final Dimension ROW_CHIP_SIZE = new Dimension(132, 36);
     static final Dimension INPUT_BOX_SIZE = new Dimension(270, 44);
