@@ -1,2 +1,2 @@
-UNIT|House|A-1-01|abc123|750.0|Faizal
-PAYMENT|2026-12|750.0|VERIFIED|receipts/unit_A-1-01_1796617695752_unit_A-1_1796481341807_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|House|A-01|abc123|800.0|Farida
+PAYMENT|2026-12|800.0|VERIFIED|receipts/unit_A-01_1796619223565_unit_A-1_1796481341807_ExampleReceipt.jpg|Submitted via Rent Tracker
