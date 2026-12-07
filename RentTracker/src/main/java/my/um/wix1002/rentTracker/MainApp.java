@@ -620,7 +620,7 @@ public class MainApp {
             line = UiComponents.WAIT_LINE;
             accent = UiComponents.WAIT_FG;
             chipBackground = UiComponents.WAIT_CHIP_BG;
-            iconText = "...";
+            iconText = "~";
             title = "Waiting for approval";
             subtitle = pending.length == 1 ? "Your payment was submitted. The landlord will verify it soon."
                     : pending.length + " payments were submitted. The landlord will verify them soon.";
