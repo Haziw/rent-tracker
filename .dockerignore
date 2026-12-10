@@ -1,0 +1,5 @@
+﻿.git
+.env
+release/
+RentTracker/config.txt
+RentTracker/target/
