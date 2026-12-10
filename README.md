@@ -31,10 +31,10 @@ Run the app from inside `release/`. It reads `rent_data.txt`, `receipts/` and `c
 
 ### Demo login
 
-Unit number | Password |
-   A-01     |   123    |
-   A-02     |   123    |
-   B-01     |   123    |
+| Unit number | Password |
+|    A-01     |   123    |
+|    A-02     |   123    |
+|    B-01     |   123    |
 
 ### Enable the AI assistant (optional)
 
