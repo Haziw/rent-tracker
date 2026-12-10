@@ -4,6 +4,7 @@ A Java Swing app for landlords and tenants to track monthly rent, upload receipt
 
 `#UMHackathon2026` `#CodeYourIdea`
 
+| | |
 |---|---|
 | **Repository (full app)** | https://github.com/Haziw/rent-tracker |
 | **Live demo (preview only)** | https://rent-tracker-cyxr.onrender.com/vnc.html |
