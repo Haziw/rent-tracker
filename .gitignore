@@ -23,11 +23,6 @@
 hs_err_pid*
 replay_pid*
 
-config.txt
-RentTracker/config.txt
-rent-tracker/RentTracker/config.txt
-**/config.txt
-
 target/
 RentTracker/rent_data.txt
 RentTracker/receipts
