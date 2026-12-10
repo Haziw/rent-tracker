@@ -13,6 +13,7 @@ A Java Swing app for landlords and tenants to track monthly rent, upload receipt
 > ## Important: for the full app, download the ZIP
 > The browser live demo is only a **quick preview** and some features may not work there (see below).
 > To use **every feature, including ASK AI and receipts**, download the app and run it on your own computer. It only takes a minute.
+> For **ASK AI** you must also put your ilmu API key in `config.txt` (see below).
 
 ---
 
@@ -32,7 +33,21 @@ You need **Java 11 or newer**.
 
 Keep `run.bat`, `RentTracker.jar`, `rent_data.txt`, `config.txt` and the `receipts/` folder together in `release/`. The app reads and saves its data in the folder it is started from.
 
-**Enable ASK AI:** open `release/config.txt` and put your key after `API_KEY=`. Without a key, ASK AI still answers in a safe fallback mode.
+### To use ASK AI in the Java app, add your API key
+
+The AI assistant only works if you put your **ilmu API key** in `config.txt`:
+
+1. Get your API key from your ilmu account.
+2. Open `release/config.txt` in Notepad.
+3. Paste the key after `API_KEY=` on one line, with no quotes:
+
+   ```
+   API_KEY=your_ilmu_api_key_here
+   ```
+
+4. Save the file, then start (or restart) the app.
+
+If `config.txt` is missing, the key is empty or the AI service cannot be reached, ASK AI shows a safe fallback message with the unit's report instead of an AI answer. Never share your key or upload it to a public repository.
 
 ## Option 2: Live browser demo (preview only)
 
@@ -44,7 +59,7 @@ Keep `run.bat`, `RentTracker.jar`, `rent_data.txt`, `config.txt` and the `receip
 
 | Feature | Limitation on the live demo | Full version (ZIP) |
 |---|---|---|
-| **ASK AI** | May show a fallback message instead of an AI answer if the hosted server has no API key or the AI service is unreachable | Works once your key is in `config.txt`, and always has a safe fallback |
+| **ASK AI** | May show a fallback message instead of an AI answer if the hosted server has no API key or the AI service is unreachable | Works once your ilmu API key is in `config.txt`, and always has a safe fallback |
 | **Receipts: upload** | The file picker shows files on the **server**, not on your computer, so you cannot choose your own image | Choose any image from your computer |
 | **Receipts: view** | Only receipt images that exist on the server can be opened, and the free plan's temporary storage can lose them when the server restarts | Receipts are saved in `receipts/` next to the app |
 | **Saved data** | One shared copy for all visitors; data can reset when the server restarts | Your own `rent_data.txt`, saved on your computer |
