@@ -1,0 +1,5 @@
+UNIT|House|A-01|123|900.0|Hadif
+PAYMENT|2026-12|900.0|VERIFIED|receipts/unit_A-01_1796875422318_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|House|A-02|123|1100.0|Ahmad
+PAYMENT|2026-12|1100.0|PENDING|receipts/unit_A-02_1796875460096_ExampleReceipt.jpg|Submitted via Rent Tracker
+UNIT|Shop|B-01|123|800.0|Aiman
