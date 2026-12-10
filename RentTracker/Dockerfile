@@ -25,7 +25,7 @@ if [ -n "$ILMU_API_KEY" ]; then\n\
   printf "api_key=%s\nmodel=%s\n" "$ILMU_API_KEY" "${ILMU_MODEL:-ilmu-glm-5.3}" > /app/RentTracker/config.txt\n\
 fi\n\
 mkdir -p /app/RentTracker/receipts\n\
-Xvfb :99 -screen 0 1366x768x24 &\n\
+Xvfb :99 -screen 0 1366x768x16 &\n\
 sleep 1\n\
 fluxbox -display :99 &\n\
 sleep 1\n\
