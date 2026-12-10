@@ -6,7 +6,6 @@ A Java Swing app for landlords and tenants to track monthly rent, upload receipt
 
 | | |
 |---|---|
-| **Repository (full app)** | https://github.com/Haziw/rent-tracker |
 | **Live demo (preview only)** | https://rent-tracker-cyxr.onrender.com/vnc.html |
 | **Demo video** | http://xhslink.com/o/5oSbym3hhD8 |
 
@@ -61,8 +60,6 @@ If `config.txt` is missing, the key is empty or the AI service cannot be reached
 |---|---|---|
 | **ASK AI** | May show a fallback message instead of an AI answer if the hosted server has no API key or the AI service is unreachable | Works once your ilmu API key is in `config.txt`, and always has a safe fallback |
 | **Receipts: upload** | The file picker shows files on the **server**, not on your computer, so you cannot choose your own image | Choose any image from your computer |
-| **Receipts: view** | Only receipt images that exist on the server can be opened, and the free plan's temporary storage can lose them when the server restarts | Receipts are saved in `receipts/` next to the app |
-| **Saved data** | One shared copy for all visitors; data can reset when the server restarts | Your own `rent_data.txt`, saved on your computer |
 | **Speed** | Slow start and some lag on the free plan | Runs normally |
 
 If something does not work in the browser demo, it is a limitation of the free hosting, not of the app. Please use **Option 1** to try the complete app.
